@@ -79,8 +79,8 @@ const HERO_STOP = 1.2; // le personnage s’arrête un peu avant le centre
 const TILE_SPACING = 0.86;
 
 // Part du défilement consacrée à chaque marche, puis à chaque halte.
-const WALK_SHARE = 0.19;
-const HOLD_SHARE = 0.06;
+const WALK_SHARE = 0.17;
+const HOLD_SHARE = 0.08;
 const SPAN = WALK_SHARE + HOLD_SHARE;
 
 // Position de défilement (de 0 à 1) qui montre une étape.
@@ -481,7 +481,7 @@ export function startUnivers({
     }
 
     let stage = 'walk';
-    if (p < 0.008) stage = 'intro';
+    if (p < 0.012) stage = 'intro';
     else if (walk >= 0.93) stage = STOP_KEYS[segment];
     else if (segment > 0 && walk < 0.035) stage = STOP_KEYS[segment - 1];
 
@@ -558,7 +558,7 @@ export function startUnivers({
   function update(time, delta) {
     // Un grand saut (pastille, touche Fin, retour sur la page) : on se
     // replace directement au lieu de courir.
-    if (Math.abs(state.target - state.progress) > 0.12) snap();
+    if (Math.abs(state.target - state.progress) > 0.16) snap();
 
     const follow = reducedMotion ? 1 : 1 - Math.exp(-delta * 4.5);
     state.progress += (state.target - state.progress) * follow;
@@ -701,7 +701,7 @@ export function startUnivers({
 
     // Décale le cadrage pour laisser la place aux textes : sujet à droite
     // sur un écran large, plus bas ou plus haut sur un téléphone.
-    const intro = 1 - smooth(clamp01(state.progress / 0.02));
+    const intro = 1 - smooth(clamp01(state.progress / 0.03));
     const shiftX = state.portrait ? 0 : 0.17 * intro + 0.17 * settle;
     const shiftY = state.portrait ? 0.19 * settle - 0.2 * intro : 0;
     camera.setViewOffset(
