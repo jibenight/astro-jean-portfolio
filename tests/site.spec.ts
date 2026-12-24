@@ -233,6 +233,30 @@ test('harmonise les panneaux éditoriaux sans régression accessible', async ({
   }
 });
 
+test('garde les textes des cartes de compétences lisibles', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#skills');
+  await expect(page.locator('#skills-wrapper')).toHaveAttribute(
+    'aria-hidden',
+    'false',
+  );
+
+  // axe ne signale pas un texte de la même couleur que son fond.
+  const cards = page.locator('#skills .skills-grid .card');
+  await expect(cards).toHaveCount(4);
+  const unreadable = await cards.evaluateAll((elements) =>
+    elements.flatMap((card) => {
+      const background = getComputedStyle(card).backgroundColor;
+      return [...card.querySelectorAll('h3, strong, .pill-info span')]
+        .filter((text) => getComputedStyle(text).color === background)
+        .map((text) => text.textContent?.trim());
+    }),
+  );
+  expect(unreadable).toEqual([]);
+});
+
 test('documente le design system et ses composants', async ({ page }) => {
   await page.goto('/design-system/');
 
