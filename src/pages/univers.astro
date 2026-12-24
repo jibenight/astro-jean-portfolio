@@ -230,6 +230,21 @@ const labels = {
     left: clamp(1rem, 6vw, 5rem);
     max-width: min(34rem, calc(100% - 2rem));
     text-shadow: 0 6px 24px rgba(7, 17, 31, 0.6);
+    isolation: isolate;
+  }
+
+  /* Voile derrière le texte : il reste lisible quel que soit le décor. */
+  .univers-intro::before {
+    position: absolute;
+    inset: -4rem -5rem -3rem -6rem;
+    z-index: -1;
+    background: radial-gradient(
+      closest-side,
+      rgba(9, 52, 110, 0.62),
+      rgba(9, 52, 110, 0)
+    );
+    content: '';
+    pointer-events: none;
   }
 
   .univers-intro h1 {

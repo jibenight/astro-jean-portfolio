@@ -1,358 +1,52 @@
-// Scène 3D de la version immersive (prototype).
+// Scène 3D de la version immersive.
 // Un personnage cartoon avance sur un chemin que trois robots préparent :
 // le premier trace le plan, le deuxième pose les dalles, le troisième les
 // contrôle. Le défilement de la page fait avancer le personnage.
 
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
-
-const COLORS = {
-  skin: 0xe9b98f,
-  sweater: 0x161d2b,
-  trousers: 0x3a4a63,
-  shoe: 0xf8fafc,
-  ink: 0x0b1524,
-  white: 0xffffff,
-  ice: 0xeaf6ff,
-  brand: 0x1da5fe,
-  brandDark: 0x0d8ae8,
-  brandDeep: 0x075f9f,
-  plan: 0x1da5fe,
-  build: 0xffb020,
-  check: 0x34d399,
-  leaf: 0x5eead4,
-  trunk: 0x8a5a3c,
-  fog: 0x6dbdf7,
-};
+import {
+  COLORS,
+  backOut,
+  bounceOut,
+  clamp01,
+  createKit,
+  lerp,
+  smooth,
+} from './materials.js';
+import { createCharacter, poseCharacter } from './character.js';
+import { animateRobot, createRobot } from './robots.js';
+import {
+  createArch,
+  createBoard,
+  createCloud,
+  createCrystal,
+  createDesk,
+  createFireflies,
+  createIsland,
+  createLamp,
+  createLandmark,
+  createRock,
+  createSky,
+  createTiles,
+  createTree,
+} from './world.js';
 
 const TILE_COUNT = 34;
-const PATH_START = 0.07;
+const PATH_START = 0.075;
 const PATH_END = 0.9;
-
-const clamp01 = (value) => Math.min(1, Math.max(0, value));
-const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => t * t * (3 - 2 * t);
-// Dépasse légèrement puis revient : donne le rebond « cartoon ».
-const backOut = (t) => {
-  const c = 1.70158;
-  const x = t - 1;
-  return 1 + (c + 1) * x * x * x + c * x * x;
-};
-
-function createToonFactory() {
-  const steps = new Uint8Array([120, 195, 255]);
-  const gradientMap = new THREE.DataTexture(steps, 3, 1, THREE.RedFormat);
-  gradientMap.minFilter = THREE.NearestFilter;
-  gradientMap.magFilter = THREE.NearestFilter;
-  gradientMap.needsUpdate = true;
-
-  return (color, options = {}) =>
-    new THREE.MeshToonMaterial({ color, gradientMap, ...options });
-}
-
-// Matière lumineuse, sans ombre ni contour (yeux des robots, halos).
-function glow(color, opacity = 1) {
-  const material = new THREE.MeshBasicMaterial({
-    color,
-    transparent: opacity < 1,
-    opacity,
-    depthWrite: opacity >= 1,
-  });
-  material.userData.outlineParameters = { visible: false };
-  return material;
-}
-
-function mesh(geometry, material, { cast = true, receive = false } = {}) {
-  const object = new THREE.Mesh(geometry, material);
-  object.castShadow = cast;
-  object.receiveShadow = receive;
-  return object;
-}
-
-function createCharacter(toon) {
-  const root = new THREE.Group();
-  const body = new THREE.Group();
-  root.add(body);
-
-  const skin = toon(COLORS.skin);
-  const sweater = toon(COLORS.sweater);
-  const trousers = toon(COLORS.trousers);
-  const ink = toon(COLORS.ink);
-
-  const torso = mesh(new THREE.CapsuleGeometry(0.2, 0.3, 6, 16), sweater);
-  torso.position.y = 0.8;
-  torso.scale.set(1, 1, 0.86);
-  body.add(torso);
-
-  // Col roulé.
-  const collar = mesh(
-    new THREE.CylinderGeometry(0.115, 0.13, 0.13, 16),
-    sweater,
-  );
-  collar.position.y = 1.1;
-  body.add(collar);
-
-  const head = new THREE.Group();
-  head.position.y = 1.42;
-  body.add(head);
-
-  const skull = mesh(new THREE.SphereGeometry(0.3, 24, 18), skin);
-  skull.scale.set(1, 1.06, 1);
-  head.add(skull);
-
-  const eyes = [];
-  for (const side of [-1, 1]) {
-    const ear = mesh(new THREE.SphereGeometry(0.06, 12, 10), skin);
-    ear.position.set(side * 0.3, -0.03, 0);
-    head.add(ear);
-
-    const eye = mesh(new THREE.SphereGeometry(0.036, 12, 10), ink, {
-      cast: false,
-    });
-    eye.position.set(side * 0.11, 0.01, 0.275);
-    eye.scale.set(1, 1.35, 0.5);
-    head.add(eye);
-    eyes.push(eye);
-
-    const brow = mesh(new THREE.BoxGeometry(0.1, 0.022, 0.02), ink, {
-      cast: false,
-    });
-    brow.position.set(side * 0.11, 0.115, 0.27);
-    brow.rotation.z = side * -0.12;
-    head.add(brow);
-  }
-
-  const nose = mesh(new THREE.SphereGeometry(0.045, 12, 10), skin, {
-    cast: false,
-  });
-  nose.position.set(0, -0.035, 0.3);
-  nose.scale.set(0.9, 0.8, 1.1);
-  head.add(nose);
-
-  const smile = mesh(
-    new THREE.TorusGeometry(0.075, 0.013, 8, 18, Math.PI),
-    ink,
-    {
-      cast: false,
-    },
-  );
-  smile.position.set(0, -0.09, 0.275);
-  smile.rotation.z = Math.PI;
-  head.add(smile);
-
-  const limb = (material, radius, length) => {
-    const pivot = new THREE.Group();
-    const part = mesh(
-      new THREE.CapsuleGeometry(radius, length, 5, 12),
-      material,
-    );
-    part.position.y = -(length / 2 + radius * 0.6);
-    pivot.add(part);
-    return pivot;
-  };
-
-  const arms = [];
-  for (const side of [-1, 1]) {
-    const arm = limb(sweater, 0.065, 0.3);
-    arm.position.set(side * 0.25, 1.02, 0);
-    const hand = mesh(new THREE.SphereGeometry(0.075, 12, 10), skin);
-    hand.position.y = -0.43;
-    arm.add(hand);
-    body.add(arm);
-    arms.push(arm);
-  }
-
-  const legs = [];
-  for (const side of [-1, 1]) {
-    const leg = limb(trousers, 0.09, 0.3);
-    leg.position.set(side * 0.11, 0.52, 0);
-    const shoe = mesh(
-      new THREE.SphereGeometry(0.11, 12, 10),
-      toon(COLORS.shoe),
-    );
-    shoe.position.set(0, -0.44, 0.05);
-    shoe.scale.set(1, 0.62, 1.5);
-    leg.add(shoe);
-    body.add(leg);
-    legs.push(leg);
-  }
-
-  return { root, body, head, eyes, arms, legs };
-}
-
-function createRobot(toon, accent) {
-  const root = new THREE.Group();
-  const shell = toon(COLORS.white);
-  const accentMaterial = toon(accent);
-
-  const bodyMesh = mesh(new THREE.SphereGeometry(0.34, 24, 18), shell);
-  bodyMesh.scale.set(1, 0.92, 1);
-  root.add(bodyMesh);
-
-  const visor = mesh(new THREE.SphereGeometry(0.27, 20, 16), toon(COLORS.ink), {
-    cast: false,
-  });
-  visor.position.set(0, 0.02, 0.13);
-  visor.scale.set(1, 0.62, 0.8);
-  root.add(visor);
-
-  const eyes = [];
-  for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(
-      new THREE.SphereGeometry(0.05, 12, 10),
-      glow(accent),
-    );
-    eye.position.set(side * 0.1, 0.03, 0.335);
-    eye.scale.set(1, 1.25, 0.45);
-    root.add(eye);
-    eyes.push(eye);
-
-    const ear = mesh(
-      new THREE.CylinderGeometry(0.07, 0.07, 0.06, 14),
-      accentMaterial,
-    );
-    ear.rotation.z = Math.PI / 2;
-    ear.position.set(side * 0.34, 0, 0);
-    root.add(ear);
-
-    // Mains flottantes, détachées du corps.
-    const hand = mesh(new THREE.SphereGeometry(0.075, 12, 10), shell);
-    hand.position.set(side * 0.46, -0.18, 0.08);
-    root.add(hand);
-  }
-
-  const antenna = mesh(
-    new THREE.CylinderGeometry(0.014, 0.014, 0.2, 8),
-    toon(COLORS.ink),
-  );
-  antenna.position.y = 0.4;
-  root.add(antenna);
-
-  const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.055, 12, 10),
-    glow(accent),
-  );
-  bulb.position.y = 0.52;
-  root.add(bulb);
-
-  const thruster = mesh(new THREE.ConeGeometry(0.13, 0.16, 16), accentMaterial);
-  thruster.position.y = -0.36;
-  thruster.rotation.x = Math.PI;
-  root.add(thruster);
-
-  const halo = new THREE.Mesh(
-    new THREE.CircleGeometry(0.2, 20),
-    glow(accent, 0.35),
-  );
-  halo.rotation.x = -Math.PI / 2;
-  halo.position.y = -0.5;
-  root.add(halo);
-
-  return { root, eyes, halo, bulb };
-}
-
-function createIsland(toon, radius, { depth = 1.3 } = {}) {
-  const root = new THREE.Group();
-
-  const top = mesh(
-    new THREE.CylinderGeometry(radius, radius * 0.94, 0.5, 28),
-    toon(COLORS.ice),
-    { cast: false, receive: true },
-  );
-  top.position.y = -0.25;
-  root.add(top);
-
-  const rim = mesh(
-    new THREE.CylinderGeometry(radius * 0.96, radius * 0.86, 0.3, 28),
-    toon(COLORS.brand),
-    { cast: false },
-  );
-  rim.position.y = -0.62;
-  root.add(rim);
-
-  const rock = mesh(
-    new THREE.ConeGeometry(radius * 0.86, radius * depth, 28),
-    toon(COLORS.brandDeep),
-    { cast: false },
-  );
-  rock.rotation.x = Math.PI;
-  rock.position.y = -0.77 - (radius * depth) / 2;
-  root.add(rock);
-
-  return root;
-}
-
-function createTree(toon, scale = 1) {
-  const root = new THREE.Group();
-  const trunk = mesh(
-    new THREE.CylinderGeometry(0.08, 0.11, 0.7, 10),
-    toon(COLORS.trunk),
-  );
-  trunk.position.y = 0.35;
-  root.add(trunk);
-
-  const leaves = toon(COLORS.leaf);
-  for (const [x, y, z, r] of [
-    [0, 1.0, 0, 0.46],
-    [0.3, 0.82, 0.08, 0.3],
-    [-0.28, 0.86, -0.06, 0.32],
-  ]) {
-    const puff = mesh(new THREE.SphereGeometry(r, 16, 12), leaves);
-    puff.position.set(x, y, z);
-    root.add(puff);
-  }
-
-  root.scale.setScalar(scale);
-  return root;
-}
-
-function createDotTexture() {
-  const size = 32;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext('2d');
-  const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
-  gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  gradient.addColorStop(0.6, 'rgba(255, 255, 255, 0.9)');
-  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, size, size);
-  return new THREE.CanvasTexture(canvas);
-}
-
-function createCloud(toon, scale) {
-  const root = new THREE.Group();
-  const material = toon(COLORS.white);
-  material.userData.outlineParameters = { visible: false };
-  for (const [x, y, z, r] of [
-    [0, 0, 0, 1],
-    [1.1, -0.1, 0.1, 0.75],
-    [-1.05, -0.15, -0.1, 0.7],
-    [0.35, 0.45, -0.2, 0.7],
-  ]) {
-    const puff = mesh(new THREE.SphereGeometry(r, 16, 12), material, {
-      cast: false,
-    });
-    puff.position.set(x, y, z);
-    puff.scale.y = 0.72;
-    root.add(puff);
-  }
-  root.scale.setScalar(scale);
-  return root;
-}
 
 export function startUnivers({ canvas, labelsRoot, root, labels }) {
   const reducedMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)',
   ).matches;
+  const smallScreen = window.matchMedia('(max-width: 768px)').matches;
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: true,
       powerPreference: 'high-performance',
     });
   } catch {
@@ -364,29 +58,34 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const effect = new OutlineEffect(renderer, {
-    defaultThickness: 0.0045,
-    defaultColor: [0.03, 0.07, 0.13],
+    defaultThickness: 0.0042,
+    defaultColor: [0.03, 0.08, 0.16],
   });
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(COLORS.fog, 26, 95);
+  scene.fog = new THREE.Fog(COLORS.fog, 34, 120);
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-  const toon = createToonFactory();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
+  const kit = createKit();
 
-  // ---------- Lumières
-  scene.add(new THREE.HemisphereLight(0xdff1ff, 0x2a6fb5, 1.25));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+  // ---------- Lumières : un soleil chaud, un ciel bleu en contre-jour
+  scene.add(new THREE.HemisphereLight(0xe6f4ff, 0x2f78c4, 1.2));
+  const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -9;
-  sun.shadow.camera.right = 9;
-  sun.shadow.camera.top = 9;
-  sun.shadow.camera.bottom = -9;
+  sun.shadow.mapSize.setScalar(smallScreen ? 1024 : 2048);
+  sun.shadow.camera.left = -10;
+  sun.shadow.camera.right = 10;
+  sun.shadow.camera.top = 10;
+  sun.shadow.camera.bottom = -10;
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 40;
-  sun.shadow.bias = -0.0015;
+  sun.shadow.camera.far = 45;
+  sun.shadow.bias = -0.0012;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 4;
   scene.add(sun, sun.target);
+
+  const sky = createSky(kit);
+  scene.add(sky.group);
 
   // ---------- Chemin
   const curve = new THREE.CatmullRomCurve3(
@@ -404,145 +103,171 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     0.5,
   );
 
-  const startIsland = createIsland(toon, 2.3);
+  // ---------- Îlot de départ : le bureau
+  const startIsland = createIsland(kit, 2.7, { seed: 2 });
   startIsland.position.copy(curve.getPointAt(0));
   scene.add(startIsland);
 
-  const aboutIsland = createIsland(toon, 4.2, { depth: 1.1 });
+  const desk = createDesk(kit);
+  desk.position.set(-1.0, 0, 1.1);
+  desk.rotation.y = 1.9;
+  const startTree = createTree(kit, 1.05);
+  startTree.position.set(-2.1, 0, 0.5);
+  const startCrystal = createCrystal(kit, 0.22);
+  startCrystal.position.set(-1.3, 0, -2.0);
+  const startRock = createRock(kit, 0.3, 4);
+  startRock.position.set(1.7, 0.12, -1.1);
+  startIsland.add(desk, startTree, startCrystal, startRock);
+
+  // ---------- Îlot « À propos »
+  const aboutIsland = createIsland(kit, 4.4, { depth: 1.1, seed: 5 });
   aboutIsland.position.copy(curve.getPointAt(1));
   scene.add(aboutIsland);
 
-  // Décor de l’îlot « À propos » : un panneau, des arbres, un fanion.
-  const board = new THREE.Group();
-  const post = mesh(
-    new THREE.CylinderGeometry(0.07, 0.07, 1.5, 10),
-    toon(COLORS.trunk),
-  );
-  post.position.y = 0.75;
-  const panel = mesh(new THREE.BoxGeometry(2.3, 0.9, 0.14), toon(COLORS.brand));
-  panel.position.y = 1.75;
-  board.add(post, panel);
-  board.position.set(-3.0, 0, -2.4);
-  board.rotation.y = Math.PI / 2 - 0.25;
-  aboutIsland.add(board);
+  // Le décor reste du côté opposé à la caméra, jamais devant le personnage.
+  const board = createBoard(kit);
+  board.root.position.set(-3.35, 0, -1.5);
+  board.root.rotation.y = Math.PI / 2 - 0.3;
+  aboutIsland.add(board.root);
 
-  // Les arbres restent derrière le personnage, jamais devant la caméra.
-  for (const [x, z, s] of [
-    [-2.1, 3.1, 1.2],
-    [-1.3, -2.9, 1.0],
-    [-1.7, -3.4, 0.85],
+  for (const [x, z, s, tint] of [
+    [-2.2, 3.1, 1.25, COLORS.leaf],
+    [-1.6, -3.5, 0.95, COLORS.frost],
+    [-3.7, 0.6, 0.8, COLORS.leaf],
   ]) {
-    const tree = createTree(toon, s);
+    const tree = createTree(kit, s, tint);
     tree.position.set(x, 0, z);
     aboutIsland.add(tree);
   }
 
-  const startTree = createTree(toon, 0.95);
-  startTree.position.set(-1.3, 0, 0.9);
-  startIsland.add(startTree);
+  for (const [x, z, size] of [
+    [-3.4, -0.9, 0.3],
+    [0.4, -3.6, 0.24],
+    [-0.6, 3.7, 0.2],
+  ]) {
+    const crystal = createCrystal(kit, size);
+    crystal.position.set(x, 0, z);
+    aboutIsland.add(crystal);
+  }
 
-  // Îlots lointains : les trois étapes à venir.
+  for (const [x, z] of [
+    [-2.6, 1.6],
+    [-0.2, -2.9],
+  ]) {
+    const lamp = createLamp(kit);
+    lamp.position.set(x, 0, z);
+    aboutIsland.add(lamp);
+  }
+
+  [
+    [-1.2, 2.6, 0.3, 11],
+    [-3.2, -3.0, 0.42, 12],
+    [1.4, -3.2, 0.22, 13],
+  ].forEach(([x, z, size, seed]) => {
+    const rock = createRock(kit, size, seed);
+    rock.position.set(x, size * 0.4, z);
+    aboutIsland.add(rock);
+  });
+
+  // Arche à l’entrée de l’îlot, en travers du chemin.
+  const arch = createArch(kit);
+  const archU = 0.915;
+  const archTangent = curve.getTangentAt(archU);
+  arch.position.copy(curve.getPointAt(archU));
+  arch.rotation.y = Math.atan2(archTangent.x, archTangent.z);
+  scene.add(arch);
+
+  // ---------- Îlots lointains : les trois étapes à venir
   const distantIslands = [
-    { key: 'portfolio', position: [-15, 2.2, -21], radius: 3 },
-    { key: 'skills', position: [-24, 5, -7], radius: 2.6 },
-    { key: 'contact', position: [-21, -0.5, -37], radius: 2.8 },
-  ].map(({ key, position, radius }) => {
-    const island = createIsland(toon, radius);
+    { key: 'portfolio', position: [-15, 2.2, -21], radius: 3.2 },
+    { key: 'skills', position: [-24, 5, -7], radius: 2.8 },
+    { key: 'contact', position: [-21, -0.5, -37], radius: 3.0 },
+  ].map(({ key, position, radius }, index) => {
+    const island = createIsland(kit, radius, { seed: 20 + index * 3 });
     island.position.set(...position);
-    const tree = createTree(toon, 1.2);
-    tree.position.set(radius * 0.3, 0, -radius * 0.2);
-    island.add(tree);
+    const landmark = createLandmark(kit, key);
+    landmark.rotation.y = Math.PI / 2;
+    const tree = createTree(kit, 1.1, index === 1 ? COLORS.frost : COLORS.leaf);
+    tree.position.set(-radius * 0.45, 0, -radius * 0.5);
+    const crystal = createCrystal(kit, 0.3);
+    crystal.position.set(-radius * 0.3, 0, radius * 0.55);
+    island.add(landmark, tree, crystal);
     scene.add(island);
-    return { key, island, baseY: position[1] };
+    return { key, island, landmark, baseY: position[1] };
+  });
+
+  // Petits rochers qui flottent entre les îlots.
+  const debris = [
+    [-6, -1.5, -8, 0.5, 31],
+    [-9, 3.5, -17, 0.7, 32],
+    [-5, -2.5, -24, 0.45, 33],
+    [-12, 0.5, -30, 0.6, 34],
+    [-17, 6, -14, 0.55, 35],
+  ].map(([x, y, z, size, seed]) => {
+    const rock = createRock(kit, size, seed);
+    rock.position.set(x, y, z);
+    scene.add(rock);
+    return { rock, baseY: y, seed };
   });
 
   const clouds = [
     [-14, 8.5, -12, 1.5],
-    [-24, 5, -28, 2.1],
-    [-12, -6, -30, 1.7],
-    [-30, 10, -18, 2.4],
-    [-8, 10.5, -42, 1.9],
-    [16, 9.5, -38, 1.6],
-    [12, -7, -12, 1.8],
-  ].map(([x, y, z, s]) => {
-    const cloud = createCloud(toon, s);
+    [-24, 5, -30, 2.2],
+    [-12, -6, -30, 1.8],
+    [-32, 10, -18, 2.6],
+    [-8, 10.5, -44, 2.0],
+    [16, 9.5, -40, 1.7],
+    [12, -7, -12, 1.9],
+    [-38, -2, -6, 3.0],
+    [-36, 1, -46, 3.2],
+  ].map(([x, y, z, s], index) => {
+    const cloud = createCloud(kit, s);
     cloud.position.set(x, y, z);
     scene.add(cloud);
-    return { cloud, baseX: x, speed: 0.12 + Math.random() * 0.12 };
+    return { cloud, baseX: x, speed: 0.1 + (index % 4) * 0.035 };
   });
 
-  // ---------- Dalles
-  const tileGeometry = new THREE.CylinderGeometry(0.6, 0.5, 0.2, 6);
-  const tileMaterials = [toon(COLORS.white), toon(COLORS.brandDark)];
-  const ghostGeometry = new THREE.EdgesGeometry(tileGeometry);
-  const checkGeometry = new THREE.RingGeometry(0.16, 0.26, 20);
+  // ---------- Dalles, personnage, robots
+  const tiles = createTiles(kit, curve, TILE_COUNT, PATH_START, PATH_END);
+  tiles.forEach((tile) => scene.add(tile.anchor));
 
-  const tiles = [];
-  for (let i = 0; i < TILE_COUNT; i += 1) {
-    const u = lerp(PATH_START, PATH_END, i / (TILE_COUNT - 1));
-    const position = curve.getPointAt(u);
-    const tangent = curve.getTangentAt(u);
-    const anchor = new THREE.Group();
-    anchor.position.copy(position);
-    anchor.position.y -= 0.1;
-    anchor.rotation.y = Math.atan2(tangent.x, tangent.z);
-
-    const solid = mesh(tileGeometry, tileMaterials[i % 2], {
-      cast: false,
-      receive: true,
-    });
-    const ghostMaterial = new THREE.LineBasicMaterial({
-      color: COLORS.plan,
-      transparent: true,
-      opacity: 0,
-    });
-    const ghost = new THREE.LineSegments(ghostGeometry, ghostMaterial);
-    const check = new THREE.Mesh(checkGeometry, glow(COLORS.check, 0.95));
-    check.rotation.x = -Math.PI / 2;
-    check.position.y = 0.115;
-    check.scale.setScalar(0);
-
-    anchor.add(solid, ghost, check);
-    scene.add(anchor);
-    tiles.push({ solid, ghost, ghostMaterial, check });
-  }
-
-  // ---------- Personnage et robots
-  const hero = createCharacter(toon);
+  const hero = createCharacter(kit);
   scene.add(hero.root);
 
-  const robots = {
-    plan: createRobot(toon, COLORS.plan),
-    build: createRobot(toon, COLORS.build),
-    check: createRobot(toon, COLORS.check),
-  };
-  Object.values(robots).forEach((robot) => scene.add(robot.root));
+  const robotConfigs = [
+    {
+      robot: createRobot(kit, 'plan'),
+      offsetU: 0.17,
+      side: -0.35,
+      height: 1.95,
+      seed: 0.4,
+      formation: [1.15, -0.3, 2.3],
+    },
+    {
+      robot: createRobot(kit, 'build'),
+      offsetU: 0.073,
+      side: 0,
+      height: 1.45,
+      seed: 2.1,
+      formation: [-1.35, -0.5, 1.95],
+    },
+    {
+      robot: createRobot(kit, 'check'),
+      offsetU: -0.05,
+      side: -0.12,
+      height: 1.25,
+      seed: 4.3,
+      formation: [1.6, 0.4, 0.62],
+    },
+  ];
+  robotConfigs.forEach((config) => {
+    config.position = new THREE.Vector3();
+    config.ready = false;
+    scene.add(config.robot.root);
+  });
 
-  // Poussières de lumière, pour donner de la profondeur.
-  const dustCount = 140;
-  const dustPositions = new Float32Array(dustCount * 3);
-  for (let i = 0; i < dustCount; i += 1) {
-    dustPositions[i * 3] = -14 + Math.random() * 26;
-    dustPositions[i * 3 + 1] = -2 + Math.random() * 9;
-    dustPositions[i * 3 + 2] = -34 + Math.random() * 38;
-  }
-  const dustGeometry = new THREE.BufferGeometry();
-  dustGeometry.setAttribute(
-    'position',
-    new THREE.BufferAttribute(dustPositions, 3),
-  );
-  const dust = new THREE.Points(
-    dustGeometry,
-    new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 0.14,
-      map: createDotTexture(),
-      transparent: true,
-      opacity: 0.75,
-      depthWrite: false,
-    }),
-  );
-  scene.add(dust);
+  const fireflies = createFireflies(kit);
+  scene.add(fireflies);
 
   // ---------- Étiquettes HTML accrochées aux objets 3D
   const tags = [];
@@ -554,12 +279,12 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     tags.push({ element, object, offsetY });
   };
 
-  addTag(labels.plan, robots.plan.root, 0.85, 'is-plan');
-  addTag(labels.build, robots.build.root, 0.85, 'is-build');
-  addTag(labels.check, robots.check.root, 0.85, 'is-check');
-  addTag(labels.about, panel, 0, 'is-board');
+  robotConfigs.forEach(({ robot }) => {
+    addTag(labels[robot.role], robot.root, 0.76, `is-${robot.role}`);
+  });
+  addTag(labels.about, board.panel, 0, 'is-board');
   distantIslands.forEach(({ key, island }) => {
-    addTag(labels[key], island, 2.6, 'is-island');
+    addTag(labels[key], island, 3.6, 'is-island');
   });
 
   // ---------- État
@@ -577,69 +302,17 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
 
   const heroPosition = new THREE.Vector3();
   const tangent = new THREE.Vector3();
+  const forward = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const ahead = new THREE.Vector3();
+  const behind = new THREE.Vector3();
   const cameraTarget = new THREE.Vector3();
   const cameraGoal = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
   const projected = new THREE.Vector3();
   const scratch = new THREE.Vector3();
-  const forward = new THREE.Vector3();
-  const right = new THREE.Vector3();
-  const ahead = new THREE.Vector3();
-  const behind = new THREE.Vector3();
   const robotGoal = new THREE.Vector3();
   let cameraReady = false;
-
-  // Place un robot à un décalage donné du personnage sur le chemin
-  // (offsetU), décalé sur le côté, puis le ramène en formation à l’arrivée.
-  function placeRobot(robot, config, heroU, arrival, time) {
-    const u = Math.min(0.995, Math.max(0.005, heroU + config.offsetU));
-    curve.getPointAt(u, robotGoal);
-    curve.getTangentAt(u, scratch);
-    robotGoal.x += -scratch.z * config.side;
-    robotGoal.z += scratch.x * config.side;
-    robotGoal.y += config.height;
-
-    scratch
-      .copy(heroPosition)
-      .addScaledVector(forward, config.formation[0])
-      .addScaledVector(right, config.formation[1]);
-    scratch.y += config.formation[2];
-    robotGoal.lerp(scratch, arrival);
-
-    const float = reducedMotion ? 0 : Math.sin(time * 2.2 + config.seed) * 0.09;
-    robot.root.position.copy(robotGoal);
-    robot.root.position.y += float;
-    robot.halo.scale.setScalar(
-      1 + (reducedMotion ? 0 : Math.sin(time * 6 + config.seed) * 0.18),
-    );
-  }
-
-  const robotConfigs = [
-    {
-      robot: robots.plan,
-      offsetU: 0.17,
-      side: -0.35,
-      height: 1.9,
-      seed: 0.4,
-      formation: [1.15, -0.3, 2.3],
-    },
-    {
-      robot: robots.build,
-      offsetU: 0.073,
-      side: 0,
-      height: 1.35,
-      seed: 2.1,
-      formation: [-1.35, -0.5, 1.95],
-    },
-    {
-      robot: robots.check,
-      offsetU: -0.05,
-      side: -0.75,
-      height: 1.15,
-      seed: 4.3,
-      formation: [1.75, -0.5, 0.8],
-    },
-  ];
 
   function readScroll() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -660,6 +333,67 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     camera.updateProjectionMatrix();
   }
 
+  function updateRobot(config, heroU, arrival, time, delta, buildFront, walk) {
+    const { robot } = config;
+
+    // Sa place : devant ou derrière le personnage sur le chemin, puis en
+    // formation autour de lui à l’arrivée.
+    const u = Math.min(0.995, Math.max(0.005, heroU + config.offsetU));
+    curve.getPointAt(u, robotGoal);
+    curve.getTangentAt(u, scratch);
+    robotGoal.x += -scratch.z * config.side;
+    robotGoal.z += scratch.x * config.side;
+    robotGoal.y += config.height;
+
+    scratch
+      .copy(heroPosition)
+      .addScaledVector(forward, config.formation[0])
+      .addScaledVector(right, config.formation[1]);
+    scratch.y += config.formation[2];
+    robotGoal.lerp(scratch, arrival);
+
+    // Il suit sa place avec un léger retard : c’est ce qui le rend vivant.
+    if (!config.ready || reducedMotion) {
+      config.position.copy(robotGoal);
+      config.ready = true;
+    } else {
+      config.position.lerp(robotGoal, 1 - Math.exp(-delta * 7));
+    }
+
+    robot.root.position.copy(config.position);
+    if (!reducedMotion) {
+      robot.root.position.y += Math.sin(time * 2.2 + config.seed) * 0.09;
+    }
+
+    // Le robot bâtisseur descend « tamponner » la dalle qu’il pose.
+    if (robot.role === 'build' && !reducedMotion) {
+      const stamp = Math.abs(Math.sin(buildFront * Math.PI));
+      robot.root.position.y -= stamp * 0.3 * walk * (1 - arrival);
+    }
+
+    // Tous regardent le personnage : c’est lui qui décide. Ils se tournent
+    // en partie vers la caméra pour que leur visage reste lisible.
+    const towardCamera = lerp(0.45, 0.8, arrival);
+    const dx =
+      lerp(heroPosition.x, camera.position.x, towardCamera) -
+      robot.root.position.x;
+    const dz =
+      lerp(heroPosition.z, camera.position.z, towardCamera) -
+      robot.root.position.z;
+    const wobble = reducedMotion
+      ? 0
+      : Math.sin(time * 1.6 + config.seed * 2) * 0.08;
+    robot.root.rotation.set(0, Math.atan2(dx, dz), wobble);
+
+    animateRobot(robot, {
+      time,
+      seed: config.seed,
+      active: 1 - arrival,
+      happy: arrival,
+      still: reducedMotion,
+    });
+  }
+
   function update(time, delta) {
     const follow = reducedMotion ? 1 : 1 - Math.exp(-delta * 4.5);
     state.progress += (state.target - state.progress) * follow;
@@ -670,6 +404,7 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     curve.getPointAt(u, heroPosition);
     curve.getTangentAt(u, tangent);
 
+    // Direction générale du chemin, lissée : sert à la caméra.
     curve.getPointAt(Math.min(1, u + 0.07), ahead);
     curve.getPointAt(Math.max(0, u - 0.05), behind);
     forward.subVectors(ahead, behind).setY(0).normalize();
@@ -680,15 +415,13 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     state.lastU = u;
     const moving = Math.abs(travelled) > 0.0008;
     state.walk += ((moving ? 1 : 0) - state.walk) * (1 - Math.exp(-delta * 9));
-    state.phase += travelled * 6.5;
+    state.phase += travelled * 6.2;
     state.idle = moving ? 0 : state.idle + delta;
 
     const arrival = smooth(clamp01((p - 0.9) / 0.1));
-    const stride = Math.sin(state.phase);
     const walk = state.walk;
 
     hero.root.position.copy(heroPosition);
-    hero.root.position.y += Math.abs(Math.cos(state.phase)) * 0.05 * walk;
 
     // Face au chemin pendant la marche, face à la caméra à l’arrivée.
     const pathAngle = Math.atan2(tangent.x, tangent.z);
@@ -700,29 +433,13 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     turn = Math.atan2(Math.sin(turn), Math.cos(turn));
     hero.root.rotation.y = pathAngle + turn * arrival;
 
-    hero.body.rotation.x = 0.1 * walk;
-    hero.legs[0].rotation.x = stride * 0.75 * walk;
-    hero.legs[1].rotation.x = -stride * 0.75 * walk;
-
-    // Bras : balancier en marche, geste de direction à l’arrêt, salut à
-    // l’arrivée.
-    const breathe = reducedMotion ? 0 : Math.sin(time * 1.8) * 0.03;
-    const directing = smooth(clamp01((state.idle - 0.6) / 0.5)) * (1 - arrival);
-    const wave = reducedMotion ? 0 : Math.sin(time * 7) * 0.35;
-
-    hero.arms[0].rotation.x = -stride * 0.6 * walk;
-    hero.arms[0].rotation.z = -0.12 - breathe;
-    hero.arms[1].rotation.x =
-      stride * 0.6 * walk + -1.35 * directing * (1 - walk);
-    hero.arms[1].rotation.z =
-      0.12 + breathe + (2.5 + wave) * arrival * (1 - walk);
-    hero.head.rotation.y = 0.25 * directing;
-    hero.body.scale.y = 1 + breathe * 0.4 * (1 - walk);
-
-    // Clignement des yeux.
-    const blink = reducedMotion ? 1 : time % 3.6 < 0.12 ? 0.15 : 1;
-    hero.eyes.forEach((eye) => {
-      eye.scale.y = 1.35 * blink;
+    poseCharacter(hero, {
+      phase: state.phase,
+      walk,
+      directing: smooth(clamp01((state.idle - 0.5) / 0.45)),
+      arrival,
+      time,
+      reducedMotion,
     });
 
     // Avancement des trois métiers, exprimé en numéro de dalle.
@@ -733,45 +450,49 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     const checkFront = heroIndex - 1.4;
 
     tiles.forEach((tile, index) => {
-      const built = clamp01(buildFront - index);
+      const built = clamp01((buildFront - index) / 1.4);
       const planned = clamp01(planFront - index);
-      const checked = clamp01(checkFront - index);
-      const scale = built <= 0 ? 0.0001 : backOut(built);
+      const checked = clamp01((checkFront - index) / 0.8);
+
+      // La dalle tombe du robot et rebondit en place.
       tile.solid.visible = built > 0;
-      tile.solid.scale.set(scale, scale, scale);
-      tile.ghostMaterial.opacity = planned * (1 - built) * 0.9;
-      tile.ghost.visible = tile.ghostMaterial.opacity > 0.01;
+      tile.solid.position.y = (1 - bounceOut(built)) * 1.35;
+      tile.solid.scale.setScalar(
+        Math.max(0.0001, backOut(clamp01(built * 2.2))),
+      );
+
+      const ghost = planned * (1 - clamp01(built * 3));
+      tile.ghost.visible = ghost > 0.01;
+      tile.lineMaterial.opacity = ghost;
+      tile.fillMaterial.opacity = ghost * 0.14;
+
       tile.check.scale.setScalar(checked <= 0 ? 0 : backOut(checked));
+      tile.flash.material.opacity =
+        checked > 0 && checked < 1 ? Math.sin(checked * Math.PI) * 0.7 : 0;
     });
 
-    robotConfigs.forEach((config, index) => {
-      const { robot } = config;
-      placeRobot(robot, config, u, arrival, time);
-
-      // Le robot bâtisseur « tamponne » la dalle qu’il vient de poser.
-      if (robot === robots.build && !reducedMotion) {
-        const stamp = Math.abs(Math.sin(buildFront * Math.PI));
-        robot.root.position.y -= stamp * 0.35 * walk * (1 - arrival);
-      }
-
-      // Les robots regardent le personnage : c’est lui qui décide.
-      const dx = heroPosition.x - robot.root.position.x;
-      const dz = heroPosition.z - robot.root.position.z;
-      const wobble = reducedMotion
-        ? 0
-        : Math.sin(time * 1.6 + index * 2) * 0.08;
-      robot.root.rotation.set(0, Math.atan2(dx, dz), wobble);
+    robotConfigs.forEach((config) => {
+      updateRobot(config, u, arrival, time, delta, buildFront, walk);
     });
 
     // Décor vivant.
     if (!reducedMotion) {
-      distantIslands.forEach(({ island, baseY }, index) => {
+      distantIslands.forEach(({ island, landmark, baseY }, index) => {
         island.position.y = baseY + Math.sin(time * 0.6 + index * 1.7) * 0.35;
+        const gear = landmark.getObjectByName('gear');
+        if (gear) gear.rotation.z = time * 0.5;
+      });
+      startIsland.position.y = Math.sin(time * 0.7) * 0.06;
+      debris.forEach(({ rock, baseY, seed }) => {
+        rock.position.y = baseY + Math.sin(time * 0.8 + seed) * 0.3;
+        rock.rotation.y += delta * 0.15;
       });
       clouds.forEach(({ cloud, baseX, speed }, index) => {
-        cloud.position.x = baseX + Math.sin(time * speed + index) * 2.2;
+        cloud.position.x = baseX + Math.sin(time * speed + index) * 2.4;
       });
-      dust.rotation.y = Math.sin(time * 0.05) * 0.06;
+      fireflies.position.y = Math.sin(time * 0.5) * 0.25;
+      fireflies.material.opacity = 0.65 + Math.sin(time * 1.7) * 0.2;
+      sky.stars.material.opacity = 0.75 + Math.sin(time * 1.3) * 0.15;
     }
 
     // Caméra : sur la droite du personnage, légèrement de face. Il avance
@@ -799,11 +520,12 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
       lookAt.lerp(cameraTarget, ease);
     }
     camera.lookAt(lookAt);
+    sky.group.position.copy(camera.position);
 
     // Décale le cadrage pour laisser la place aux textes : sujet à droite
     // sur un écran large, plus bas ou plus haut sur un téléphone.
     const intro = 1 - smooth(clamp01(p / 0.08));
-    const shiftX = state.portrait ? 0 : 0.13 * intro + 0.17 * arrival;
+    const shiftX = state.portrait ? 0 : 0.17 * intro + 0.17 * arrival;
     const shiftY = state.portrait ? 0.33 * arrival - 0.2 * intro : 0;
     camera.setViewOffset(
       state.width,
@@ -815,9 +537,9 @@ export function startUnivers({ canvas, labelsRoot, root, labels }) {
     );
 
     sun.position.set(
-      heroPosition.x + 6,
-      heroPosition.y + 13,
-      heroPosition.z + 7,
+      heroPosition.x + 7,
+      heroPosition.y + 14,
+      heroPosition.z + 6,
     );
     sun.target.position.copy(heroPosition);
 
