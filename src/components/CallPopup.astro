@@ -126,6 +126,8 @@ const [emailUser = '', emailDomain = ''] = email.split('@');
     position: fixed;
     inset: 0;
     background: rgba(7, 17, 31, 0.58);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     display: grid;
     place-items: center;
     z-index: 999;
@@ -133,6 +135,29 @@ const [emailUser = '', emailDomain = ''] = email.split('@');
 
   .popup-overlay[hidden] {
     display: none;
+  }
+
+  /* La fenêtre gonfle comme une goutte à l'ouverture. */
+  .popup-overlay.visible {
+    animation: overlayIn 0.3s var(--ease-standard);
+  }
+
+  .popup-overlay.visible .popup-card {
+    animation: popupIn 0.6s var(--ease-liquid);
+  }
+
+  @keyframes overlayIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes popupIn {
+    from {
+      opacity: 0;
+      scale: 0.86;
+      translate: 0 1.5rem;
+    }
   }
 
   .popup-card {

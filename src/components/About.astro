@@ -22,7 +22,7 @@ const isAvailable = true;
     Des agents IA,<br />une décision <span class="accent">humaine.</span>
   </PanelHeading>
 
-  <div class="about-hero">
+  <div class="about-hero" data-reveal>
     <div class="hero-media">
       <div class="portrait-frame">
         <div class="portrait-card">
@@ -98,9 +98,9 @@ const isAvailable = true;
   <section class="timeline">
     <h3>Parcours</h3>
     <div class="timeline-list">
-      <div class="timeline-item">
+      <div class="timeline-item" data-reveal>
         <div class="timeline-date">Aujourd’hui</div>
-        <div class="timeline-card">
+        <div class="timeline-card" data-liquid>
           <h4>SenSaaS — Développement logiciel par IA</h4>
           <p>
             Au sein de l’équipe, développement d’une application qui ouvre Sage
@@ -113,9 +113,9 @@ const isAvailable = true;
           </ul>
         </div>
       </div>
-      <div class="timeline-item">
+      <div class="timeline-item" data-reveal>
         <div class="timeline-date">2023 - 2025</div>
-        <div class="timeline-card">
+        <div class="timeline-card" data-liquid>
           <h4>Parent pause — CTO de mini-humain</h4>
           <p>
             Congé parental pour mon petit garçon : support 24/7, sprints de
@@ -126,9 +126,9 @@ const isAvailable = true;
           </ul>
         </div>
       </div>
-      <div class="timeline-item">
+      <div class="timeline-item" data-reveal>
         <div class="timeline-date">2023</div>
-        <div class="timeline-card">
+        <div class="timeline-card" data-liquid>
           <h4>GospelEvent — Front-end WordPress</h4>
           <p>
             Optimisation Core Web Vitals, automatisation WebP et coaching d’un
@@ -141,9 +141,9 @@ const isAvailable = true;
           </ul>
         </div>
       </div>
-      <div class="timeline-item">
+      <div class="timeline-item" data-reveal>
         <div class="timeline-date">2022 - 2023</div>
-        <div class="timeline-card">
+        <div class="timeline-card" data-liquid>
           <h4>Itiaki — Développeur Front-end</h4>
           <p>
             Intégration du site vitrine et des interfaces reliées au back-office
@@ -156,9 +156,9 @@ const isAvailable = true;
           </ul>
         </div>
       </div>
-      <div class="timeline-item">
+      <div class="timeline-item" data-reveal>
         <div class="timeline-date">2022</div>
-        <div class="timeline-card">
+        <div class="timeline-card" data-liquid>
           <h4>Opti Digital — Front-end ADS</h4>
           <p>
             Intégration et optimisation de tags publicitaires, debug Chrome
@@ -171,9 +171,9 @@ const isAvailable = true;
           </ul>
         </div>
       </div>
-      <div class="timeline-item">
+      <div class="timeline-item" data-reveal>
         <div class="timeline-date">2021 - 2022</div>
-        <div class="timeline-card">
+        <div class="timeline-card" data-liquid>
           <h4>ilotdesarts — Front-end & back-office</h4>
           <p>
             Refonte vitrine, back-office PHP/MySQL et système de réservation en
@@ -186,9 +186,9 @@ const isAvailable = true;
           </ul>
         </div>
       </div>
-      <div class="timeline-item">
+      <div class="timeline-item" data-reveal>
         <div class="timeline-date">Projet perso</div>
-        <div class="timeline-card">
+        <div class="timeline-card" data-liquid>
           <h4>get-password.com — Astro.js</h4>
           <p>
             Générateur de mots de passe open-source en production, hébergé et
@@ -207,7 +207,7 @@ const isAvailable = true;
   <section class="method">
     <h3>Méthodologie</h3>
     <div class="method-grid">
-      <article class="method-card">
+      <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">01</div>
         <h4>Cadrer</h4>
         <ul>
@@ -215,7 +215,7 @@ const isAvailable = true;
           <li>Règles du projet données aux agents</li>
         </ul>
       </article>
-      <article class="method-card">
+      <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">02</div>
         <h4>Construire avec les agents</h4>
         <ul>
@@ -223,7 +223,7 @@ const isAvailable = true;
           <li>Architecture simple, facile à faire évoluer</li>
         </ul>
       </article>
-      <article class="method-card">
+      <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">03</div>
         <h4>Contrôler et décider</h4>
         <ul>
@@ -237,7 +237,7 @@ const isAvailable = true;
   <section class="fun-facts">
     <h3>Fun facts</h3>
     <div class="facts-grid">
-      <div class="fact-card">
+      <div class="fact-card" data-reveal data-liquid>
         <Image
           src={Professeur}
           alt="Mentoring"
@@ -248,7 +248,7 @@ const isAvailable = true;
         <h4>Formateur</h4>
         <p>Anime des ateliers web (HTML/CSS, WordPress, Digital).</p>
       </div>
-      <div class="fact-card">
+      <div class="fact-card" data-reveal data-liquid>
         <Image
           src={Chatbot}
           alt="Communauté"
@@ -259,7 +259,7 @@ const isAvailable = true;
         <h4>IA</h4>
         <p>Des agents au quotidien, du plan à la vérification.</p>
       </div>
-      <div class="fact-card">
+      <div class="fact-card" data-reveal data-liquid>
         <Image
           src={Clavier}
           alt="Rituel"
@@ -270,7 +270,7 @@ const isAvailable = true;
         <h4>Boîte à outils</h4>
         <p>Claude Code en tête, puis Astro, React ou Node selon le produit.</p>
       </div>
-      <div class="fact-card">
+      <div class="fact-card" data-reveal data-liquid>
         <Image
           src={ConsoleVideo}
           alt="Photo"
@@ -284,7 +284,7 @@ const isAvailable = true;
     </div>
   </section>
 
-  <section class="cta-card">
+  <section class="cta-card" data-reveal>
     <div>
       <p class="eyebrow">Prendre un café virtuel</p>
       <h3>Parlons logiciel, produit et agents IA.</h3>

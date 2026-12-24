@@ -1,0 +1,148 @@
+/* Mouvement « liquid glass » partagé par tout le site.
+   - .ui-glass : matière verre (flou, saturation, arêtes lumineuses)
+   - [data-reveal] : apparition fluide au défilement (script dans Layout.astro)
+   - [data-liquid] : halo qui suit le pointeur sur une carte
+   - transitions entre pages
+   Les courbes --ease-liquid et --ease-liquid-soft viennent de tokens.css. */
+
+.ui-glass {
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* ---------- Apparition au défilement ---------- */
+
+/* La classe est posée par le script : sans JavaScript, tout reste visible. */
+.liquid-reveal {
+  opacity: 0;
+}
+
+.liquid-reveal.is-in {
+  opacity: 1;
+  animation: liquid-rise var(--duration-liquid-slow) var(--ease-liquid-soft)
+    backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 80ms);
+}
+
+.liquid-reveal[data-reveal='left'].is-in {
+  animation-name: liquid-from-left;
+}
+
+.liquid-reveal[data-reveal='right'].is-in {
+  animation-name: liquid-from-right;
+}
+
+@keyframes liquid-rise {
+  from {
+    opacity: 0;
+    filter: blur(var(--reveal-blur, 10px));
+    scale: 0.95;
+    translate: 0 2.2rem;
+  }
+}
+
+@keyframes liquid-from-left {
+  from {
+    opacity: 0;
+    filter: blur(var(--reveal-blur, 10px));
+    scale: 0.96;
+    translate: -3rem 0;
+  }
+}
+
+@keyframes liquid-from-right {
+  from {
+    opacity: 0;
+    filter: blur(var(--reveal-blur, 10px));
+    scale: 0.96;
+    translate: 3rem 0;
+  }
+}
+
+/* Sans opacité : pour un titre principal, qui doit s'afficher tout de suite. */
+@keyframes liquid-settle {
+  from {
+    scale: 0.96;
+    translate: 0 1.6rem;
+  }
+}
+
+/* Un élément qui vient d'être activé gonfle puis reprend sa taille. */
+@keyframes liquid-pop {
+  from {
+    scale: 0.86;
+  }
+}
+
+/* Sur petit écran : pas de flou, coûteux, ni d'arrivée de côté, qui élargirait
+   la page le temps de l'animation. */
+@media (max-width: 768px) {
+  :root {
+    --reveal-blur: 0px;
+  }
+
+  .liquid-reveal[data-reveal='left'].is-in,
+  .liquid-reveal[data-reveal='right'].is-in {
+    animation-name: liquid-rise;
+  }
+}
+
+/* ---------- Halo qui suit le pointeur ---------- */
+
+[data-liquid] {
+  position: relative;
+}
+
+@media (hover: hover) {
+  [data-liquid]::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      20rem circle at var(--lx, 50%) var(--ly, 50%),
+      rgba(29, 165, 254, 0.16),
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-standard);
+    pointer-events: none;
+    content: '';
+  }
+
+  [data-liquid]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ---------- Transitions entre pages ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: liquid-page-out 0.32s var(--ease-standard) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: liquid-page-in 0.7s var(--ease-liquid-soft) both;
+  }
+}
+
+@keyframes liquid-page-out {
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    scale: 0.97;
+  }
+}
+
+@keyframes liquid-page-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    scale: 1.03;
+  }
+}

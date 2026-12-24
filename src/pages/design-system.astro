@@ -36,6 +36,24 @@ const radii = [
   { token: '--radius-xl', label: 'Carte', value: '24px' },
   { token: '--radius-pill', label: 'Pilule', value: '999px' },
 ];
+
+const motion = [
+  { name: '--ease-liquid', use: 'Rebond marqué : boutons, filtres, icônes.' },
+  {
+    name: '--ease-liquid-soft',
+    use: 'Rebond léger : apparitions et grandes surfaces.',
+  },
+  {
+    name: '--duration-liquid',
+    use: '520 ms pour une interaction, 900 ms en version « slow ».',
+  },
+  {
+    name: 'data-reveal',
+    use: 'Apparition au défilement. Valeurs « left » et « right » possibles.',
+  },
+  { name: 'data-liquid', use: 'Halo qui suit le pointeur sur une carte.' },
+  { name: '.ui-glass', use: 'Matière verre : flou, saturation, arêtes.' },
+];
 ---
 
 <Layout
@@ -88,6 +106,7 @@ const radii = [
             <a href="#couleurs">Couleurs</a>
             <a href="#typographie">Typographie</a>
             <a href="#espacement">Espacement</a>
+            <a href="#mouvement">Mouvement</a>
           </nav>
           <p>Interface</p>
           <nav>
@@ -245,9 +264,39 @@ const radii = [
             </div>
           </section>
 
+          <section id="mouvement" class="ds-section">
+            <header class="ds-section-heading">
+              <p class="ui-kicker">05 / Fondations</p>
+              <h2>Mouvement liquide</h2>
+              <p>
+                Les surfaces réagissent comme une matière souple : elles
+                rebondissent, se déforment à l’appui et apparaissent en douceur.
+                Tout mouvement s’efface si le visiteur demande moins
+                d’animations.
+              </p>
+            </header>
+            <div class="motion-demo">
+              <Button>Survolez puis appuyez</Button>
+              <Button variant="secondary">Rebond</Button>
+              <div class="motion-glass ui-glass" data-liquid>Verre et halo</div>
+            </div>
+            <dl class="motion-list">
+              {
+                motion.map((item) => (
+                  <div>
+                    <dt>
+                      <code>{item.name}</code>
+                    </dt>
+                    <dd>{item.use}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </section>
+
           <section id="boutons" class="ds-section">
             <header class="ds-section-heading">
-              <p class="ui-kicker">05 / Composants</p>
+              <p class="ui-kicker">06 / Composants</p>
               <h2>Boutons</h2>
               <p>
                 Une action primaire par contexte. Les variantes secondaires
@@ -277,7 +326,7 @@ const radii = [
 
           <section id="badges" class="ds-section">
             <header class="ds-section-heading">
-              <p class="ui-kicker">06 / Composants</p>
+              <p class="ui-kicker">07 / Composants</p>
               <h2>Badges &amp; états</h2>
               <p>
                 Les badges décrivent une information courte. Ils ne remplacent
@@ -303,7 +352,7 @@ const radii = [
 
           <section id="cartes" class="ds-section">
             <header class="ds-section-heading">
-              <p class="ui-kicker">07 / Composants</p>
+              <p class="ui-kicker">08 / Composants</p>
               <h2>Cartes</h2>
               <p>
                 Une carte regroupe un contenu autonome. L’ombre indique une
@@ -349,7 +398,7 @@ const radii = [
 
           <section id="formulaires" class="ds-section">
             <header class="ds-section-heading">
-              <p class="ui-kicker">08 / Composants</p>
+              <p class="ui-kicker">09 / Composants</p>
               <h2>Formulaires</h2>
               <p>
                 Chaque champ possède un libellé visible, une aide optionnelle et
@@ -383,7 +432,7 @@ const radii = [
 
           <section id="accessibilite" class="ds-section">
             <header class="ds-section-heading">
-              <p class="ui-kicker">09 / Qualité</p>
+              <p class="ui-kicker">10 / Qualité</p>
               <h2>Accessibilité</h2>
               <p>
                 L’accessibilité est une contrainte de conception permanente,
@@ -599,6 +648,59 @@ const radii = [
 
   .ds-content {
     min-width: 0;
+  }
+
+  .motion-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-8);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(
+        circle at 80% 20%,
+        color-mix(in srgb, var(--color-brand-500) 45%, transparent),
+        transparent 55%
+      ),
+      var(--color-neutral-950);
+  }
+
+  .motion-glass {
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-pill);
+    color: var(--color-neutral-0);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .motion-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-6) 0 0;
+  }
+
+  .motion-list div {
+    display: grid;
+    grid-template-columns: minmax(12rem, 0.4fr) 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .motion-list dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 640px) {
+    .motion-list div {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
   }
 
   .ds-section {

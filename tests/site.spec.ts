@@ -185,6 +185,25 @@ test('garde le portfolio ouvert sur un lien interne', async ({ page }) => {
   await expect(page.locator('#selected-work-title')).toBeInViewport();
 });
 
+test('fait apparaître les contenus sans jamais les laisser masqués', async ({
+  page,
+}) => {
+  await page.goto('/#skills');
+  const revealed = page.locator('#skills [data-reveal]').first();
+  await expect(revealed).toHaveClass(/is-in/);
+  await expect(revealed).toHaveCSS('opacity', '1');
+
+  // Avec moins d’animations, rien n’est masqué en attendant le défilement.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projets/sensaas/');
+  const blocks = page.locator('[data-reveal]');
+  expect(await blocks.count()).toBeGreaterThan(0);
+  for (const block of await blocks.all()) {
+    await expect(block).not.toHaveClass(/liquid-reveal/);
+    await expect(block).toHaveCSS('opacity', '1');
+  }
+});
+
 test('propose le CV en téléchargement', async ({ page, request }) => {
   // Le bouton existe sur l’accueil et dans le panneau « À propos ».
   for (const [url, section] of [

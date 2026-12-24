@@ -58,6 +58,8 @@ Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaSc
 
 - `src/styles/tokens.css`: design tokens (colors, spacing, typography). Use these rather than hardcoded values.
 - `src/styles/primitives.css`: shared `.ui-*` classes
+- `src/styles/liquid.css`: the "liquid glass" motion shared by every page. Use the `--ease-liquid` / `--ease-liquid-soft` tokens for new animations, `data-reveal` for scroll reveals and `data-liquid` for the pointer halo (the script is in `Layout.astro`). Every animation must stay disabled under `prefers-reduced-motion`. Documented in `/design-system/#mouvement`.
+- Panel transitions (`slide-in-*` / `slide-out-*` in `Layout.astro`) must stay shorter than the 800 ms fallback timer in `index.astro`.
 - `src/layouts/Layout.astro`: global styles, slide keyframes, SEO metadata, contact popup
 - `src/components/ui/`: reusable `Button`, `Badge` and `PanelHeading`
 

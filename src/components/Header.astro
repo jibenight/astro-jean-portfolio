@@ -155,10 +155,20 @@ const components = [
     color: inherit;
     border: 0;
     background: transparent;
+    /* « scale » se combine au « transform » qui place chaque lien. */
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      scale var(--duration-liquid) var(--ease-liquid);
   }
 
-  .nav-item:hover {
-    opacity: 0.8;
+  .nav-item:hover,
+  .nav-item:focus-visible {
+    opacity: 0.85;
+    scale: 1.07;
+  }
+
+  .nav-item:active {
+    scale: 0.96;
   }
 
   .nav-top {
@@ -208,7 +218,7 @@ const components = [
     transform: translateY(-4px);
     transition:
       opacity 0.2s ease,
-      transform 0.2s ease;
+      transform var(--duration-liquid) var(--ease-liquid);
     animation: fadeIn 0.2s ease-in-out;
   }
 
@@ -288,6 +298,7 @@ const components = [
     background: rgba(255, 255, 255, 0.9);
     border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+    transition: scale var(--duration-liquid) var(--ease-liquid);
     display: none;
     flex-direction: column;
     align-items: center;
@@ -297,12 +308,16 @@ const components = [
     z-index: 20;
   }
 
+  .menu-toggle:active {
+    scale: 0.88;
+  }
+
   .menu-toggle span {
     width: 20px;
     height: 2px;
     background: #0f172a;
     transition:
-      transform 0.2s ease,
+      transform var(--duration-liquid) var(--ease-liquid),
       opacity 0.2s ease;
   }
 
@@ -321,9 +336,9 @@ const components = [
   .mobile-menu {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 23, 42, 0.72);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -351,16 +366,43 @@ const components = [
     transition: transform 0.25s ease;
   }
 
+  /* Les liens arrivent en cascade à l'ouverture du menu. */
+  .mobile-menu.open .mobile-link {
+    animation: liquid-rise 0.7s var(--ease-liquid-soft) backwards;
+  }
+
+  .mobile-menu.open .mobile-link:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .mobile-menu.open .mobile-link:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .mobile-menu.open .mobile-link:nth-child(4) {
+    animation-delay: 180ms;
+  }
+
   .mobile-link {
-    background: #fff;
-    color: #0f172a;
-    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
     padding: 0.9rem 1.4rem;
     border-radius: 16px;
     font-weight: 800;
     font-size: 1.5rem;
     cursor: pointer;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+    box-shadow:
+      var(--glass-edge),
+      0 14px 32px rgba(0, 0, 0, 0.16);
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      scale var(--duration-liquid) var(--ease-liquid);
+  }
+
+  .mobile-link:active {
+    background: rgba(255, 255, 255, 0.26);
+    scale: 0.95;
   }
 
   .no-scroll {

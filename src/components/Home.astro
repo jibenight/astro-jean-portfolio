@@ -113,6 +113,24 @@ const heroPoster = await getImage({
     text-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
+  /* Entrée en cascade. Le titre garde son opacité : il s'affiche d'emblée. */
+  .hero-content > * {
+    animation: liquid-rise var(--duration-liquid-slow) var(--ease-liquid-soft)
+      backwards;
+  }
+
+  .hero-content > h1 {
+    animation-name: liquid-settle;
+  }
+
+  .hero-content > .lead {
+    animation-delay: 90ms;
+  }
+
+  .hero-content > .hero-cta {
+    animation-delay: 180ms;
+  }
+
   .eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.2rem;
@@ -157,6 +175,9 @@ const heroPoster = await getImage({
   .kpis span {
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(7, 17, 31, 0.35);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     padding: 0.5rem 0.8rem;
     border-radius: var(--radius-pill);
     font-size: 0.9rem;

@@ -3,6 +3,7 @@ import CallPopup from '../components/CallPopup.astro';
 import socialImage from '../assets/images/background-jean-Q100.jpg';
 import '../styles/tokens.css';
 import '../styles/primitives.css';
+import '../styles/liquid.css';
 
 const {
   title = 'Jean Nguyen — Spécialiste du développement par IA',
@@ -89,6 +90,56 @@ const structuredData = {
             }
           });
       });
+    </script>
+    <script is:inline>
+      // Mouvement « liquid glass » : voir src/styles/liquid.css.
+      (() => {
+        // Le reflet des boutons et le halo des cartes suivent le pointeur.
+        document.addEventListener(
+          'pointermove',
+          (event) => {
+            const surface =
+              event.target instanceof Element
+                ? event.target.closest('.ui-button, [data-liquid]')
+                : null;
+            if (!surface) return;
+            const box = surface.getBoundingClientRect();
+            const x = ((event.clientX - box.left) / box.width) * 100;
+            const y = ((event.clientY - box.top) / box.height) * 100;
+            surface.style.setProperty('--lx', `${Math.round(x)}%`);
+            surface.style.setProperty('--ly', `${Math.round(y)}%`);
+          },
+          { passive: true },
+        );
+
+        // Apparition au défilement des éléments marqués data-reveal.
+        const reducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        );
+        if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+          return;
+        }
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries
+              .filter((entry) => entry.isIntersecting)
+              .forEach((entry, index) => {
+                // Les éléments qui arrivent ensemble se suivent en cascade.
+                entry.target.style.setProperty(
+                  '--reveal-i',
+                  String(Math.min(index, 6)),
+                );
+                entry.target.classList.add('is-in');
+                observer.unobserve(entry.target);
+              });
+          },
+          { threshold: 0.12 },
+        );
+        document.querySelectorAll('[data-reveal]').forEach((element) => {
+          element.classList.add('liquid-reveal');
+          observer.observe(element);
+        });
+      })();
     </script>
   </body>
 </html>
@@ -185,118 +236,174 @@ const structuredData = {
   }
 
   /* ================= ANIMATIONS ===================== */
+  /* Le panneau qui entre recouvre l'autre comme une nappe liquide : son bord
+     d'attaque est bombé, puis s'aplatit. Le panneau qui sort recule. Les deux
+     durent moins que le délai de secours de index.astro (800 ms). */
+  .slide-in-down,
+  .slide-in-up,
+  .slide-in-left,
+  .slide-in-right {
+    z-index: 2;
+    /* Un liseré clair souligne le bord bombé, comme un ménisque. */
+    box-shadow:
+      0 0 0 1.5px rgba(119, 200, 255, 0.4),
+      0 0 90px rgba(7, 17, 31, 0.65);
+    animation: 0.72s var(--ease-emphasized) forwards;
+  }
+
+  .slide-out-down,
+  .slide-out-up,
+  .slide-out-left,
+  .slide-out-right {
+    animation: 0.72s var(--ease-emphasized) forwards;
+  }
+
+  /* La navigation est un calque transparent : pas de liseré, et elle
+     s'efface vite pour ne pas flotter au-dessus du panneau qui arrive. */
+  #header-wrapper {
+    box-shadow: none;
+  }
+
+  #header-wrapper[class*='slide-out'] {
+    animation-duration: 0.3s;
+  }
+
   /* HAUT → BAS */
   .slide-in-down {
-    animation: slideInDown 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideInDown;
   }
   @keyframes slideInDown {
     from {
+      border-radius: 0 0 50% 50% / 0 0 30% 30%;
       transform: translateY(-100%);
-      opacity: 0;
+    }
+    60% {
+      border-radius: 0 0 50% 50% / 0 0 12% 12%;
     }
     to {
+      border-radius: 0;
       transform: translateY(0);
-      opacity: 1;
     }
   }
 
   .slide-out-down {
-    animation: slideOutDown 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideOutDown;
   }
   @keyframes slideOutDown {
     from {
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
       opacity: 1;
     }
+    70% {
+      opacity: 0.75;
+    }
     to {
-      transform: translateY(100%);
+      transform: translateY(26%) scale(0.92);
       opacity: 0;
     }
   }
 
   /* BAS → HAUT */
   .slide-in-up {
-    animation: slideInUp 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideInUp;
   }
   @keyframes slideInUp {
     from {
+      border-radius: 50% 50% 0 0 / 30% 30% 0 0;
       transform: translateY(100%);
-      opacity: 0;
+    }
+    60% {
+      border-radius: 50% 50% 0 0 / 12% 12% 0 0;
     }
     to {
+      border-radius: 0;
       transform: translateY(0);
-      opacity: 1;
     }
   }
 
   .slide-out-up {
-    animation: slideOutUp 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideOutUp;
   }
   @keyframes slideOutUp {
     from {
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
       opacity: 1;
     }
+    70% {
+      opacity: 0.75;
+    }
     to {
-      transform: translateY(-100%);
+      transform: translateY(-26%) scale(0.92);
       opacity: 0;
     }
   }
 
   /* GAUCHE → DROITE */
   .slide-in-right {
-    animation: slideInRight 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideInRight;
   }
   @keyframes slideInRight {
     from {
+      border-radius: 0 30% 30% 0 / 0 50% 50% 0;
       transform: translateX(-100%);
-      opacity: 0;
+    }
+    60% {
+      border-radius: 0 12% 12% 0 / 0 50% 50% 0;
     }
     to {
+      border-radius: 0;
       transform: translateX(0);
-      opacity: 1;
     }
   }
 
   .slide-out-right {
-    animation: slideOutRight 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideOutRight;
   }
   @keyframes slideOutRight {
     from {
-      transform: translateX(0);
+      transform: translateX(0) scale(1);
       opacity: 1;
     }
+    70% {
+      opacity: 0.75;
+    }
     to {
-      transform: translateX(100%);
+      transform: translateX(26%) scale(0.92);
       opacity: 0;
     }
   }
 
   /* DROITE → GAUCHE */
   .slide-in-left {
-    animation: slideInLeft 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideInLeft;
   }
   @keyframes slideInLeft {
     from {
+      border-radius: 30% 0 0 30% / 50% 0 0 50%;
       transform: translateX(100%);
-      opacity: 0;
+    }
+    60% {
+      border-radius: 12% 0 0 12% / 50% 0 0 50%;
     }
     to {
+      border-radius: 0;
       transform: translateX(0);
-      opacity: 1;
     }
   }
 
   .slide-out-left {
-    animation: slideOutLeft 0.55s forwards cubic-bezier(0.4, 0, 0.2, 1);
+    animation-name: slideOutLeft;
   }
   @keyframes slideOutLeft {
     from {
-      transform: translateX(0);
+      transform: translateX(0) scale(1);
       opacity: 1;
     }
+    70% {
+      opacity: 0.75;
+    }
     to {
-      transform: translateX(-100%);
+      transform: translateX(-26%) scale(0.92);
       opacity: 0;
     }
   }

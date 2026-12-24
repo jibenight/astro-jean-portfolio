@@ -125,6 +125,7 @@ const getProjectYear = (project: { date: string }) =>
             <article
               class={`featured-project ${index % 2 === 1 ? 'is-reversed' : ''}`}
               data-project-card
+              data-reveal
               data-category={project.category}
             >
               <div class="featured-visual">
@@ -225,6 +226,7 @@ const getProjectYear = (project: { date: string }) =>
               <article
                 class="archive-item"
                 data-project-card
+                data-reveal
                 data-category={project.category}
               >
                 <a
@@ -291,7 +293,7 @@ const getProjectYear = (project: { date: string }) =>
       </div>
     </section>
 
-    <section class="portfolio-cta">
+    <section class="portfolio-cta" data-reveal>
       <p class="group-kicker">Un projet en tête ?</p>
       <div>
         <h3>Construisons quelque chose de clair et durable.</h3>
@@ -353,6 +355,17 @@ const getProjectYear = (project: { date: string }) =>
       if (status) {
         status.textContent = `${visibleCount} projet${visibleCount > 1 ? 's' : ''} affiché${visibleCount > 1 ? 's' : ''}`;
       }
+
+      // Rejoue l'apparition liquide des projets qui restent affichés.
+      let order = 0;
+      projectCards.forEach((card) => {
+        if (card.hidden || !card.classList.contains('is-in')) return;
+        card.style.setProperty('--reveal-i', String(Math.min(order, 6)));
+        order += 1;
+        card.style.animationName = 'none';
+        void card.offsetWidth;
+        card.style.animationName = '';
+      });
 
       selectFirstVisiblePreview();
     };
@@ -556,7 +569,20 @@ const getProjectYear = (project: { date: string }) =>
       color 0.2s ease,
       border-color 0.2s ease,
       background 0.2s ease,
-      transform 0.2s ease;
+      scale var(--duration-liquid) var(--ease-liquid);
+  }
+
+  .chip:hover {
+    scale: 1.05;
+  }
+
+  .chip:active {
+    scale: 0.92;
+  }
+
+  /* Le filtre choisi gonfle puis reprend sa taille. */
+  .chip.active {
+    animation: liquid-pop var(--duration-liquid) var(--ease-liquid);
   }
 
   .chip:hover,
@@ -766,7 +792,7 @@ const getProjectYear = (project: { date: string }) =>
   .case-link span,
   .cta-link span {
     color: var(--portfolio-blue);
-    transition: transform 0.2s ease;
+    transition: transform var(--duration-liquid) var(--ease-liquid);
   }
 
   .external-links {
@@ -844,7 +870,7 @@ const getProjectYear = (project: { date: string }) =>
   .archive-arrow {
     color: var(--portfolio-blue);
     font-size: 1.2rem;
-    transition: transform 0.2s ease;
+    transition: transform var(--duration-liquid) var(--ease-liquid);
   }
 
   .archive-mobile-visual {

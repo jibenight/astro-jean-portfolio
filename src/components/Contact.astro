@@ -26,7 +26,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
   </PanelHeading>
 
   <div class="contact-grid">
-    <div class="contact-info reveal-left">
+    <div class="contact-info" data-reveal="left">
       <div class="info-header">
         <div class="avatar">
           <Image
@@ -113,7 +113,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       </div>
     </div>
 
-    <div class="contact-form reveal-right">
+    <div class="contact-form" data-reveal="right" data-liquid>
       <h3>Présentez votre projet</h3>
       <p>2–3 phrases suffisent pour lancer l’échange.</p>
 
@@ -242,28 +242,12 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const revealBlocks = document.querySelectorAll(
-      '.reveal-left, .reveal-right',
-    );
     const form = document.getElementById('contact-form');
 
     const statusEl = document.getElementById('contact-status');
     const submitButton = form?.querySelector('[type="submit"]');
 
     const API_URL = form ? form.getAttribute('data-api-url') : '';
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.3 },
-    );
-    revealBlocks.forEach((block) => observer.observe(block));
 
     const setStatus = (message, type = 'info') => {
       if (!statusEl) return;
@@ -451,13 +435,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     border: 1px solid rgba(255, 255, 255, 0.3);
     color: #f9fbff;
     text-decoration: none;
+    box-shadow: var(--glass-edge);
     transition:
-      transform 0.3s ease,
+      transform var(--duration-liquid) var(--ease-liquid),
       background 0.3s ease;
   }
 
   .contact-card:hover {
-    transform: translateX(6px);
+    transform: translateX(6px) scale(1.015);
     background: rgba(255, 255, 255, 0.24);
   }
 
@@ -650,24 +635,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     background: rgba(248, 113, 113, 0.12);
     color: #991b1b;
   }
-  .reveal-left,
-  .reveal-right {
-    opacity: 0;
-    transform: translateX(-40px);
-    transition:
-      opacity 0.6s ease,
-      transform 0.6s ease;
-  }
-
-  .reveal-right {
-    transform: translateX(40px);
-  }
-
-  .reveal-left.in-view,
-  .reveal-right.in-view {
-    opacity: 1;
-    transform: translateX(0);
-  }
 
   @media (max-width: 768px) {
     #contact {
@@ -699,15 +666,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
     .contact-card {
       flex-wrap: wrap;
-    }
-
-    .reveal-left,
-    .reveal-right,
-    .reveal-left.in-view,
-    .reveal-right.in-view {
-      opacity: 1;
-      transform: none;
-      transition: none;
     }
   }
 </style>

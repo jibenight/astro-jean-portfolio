@@ -64,7 +64,7 @@ const description =
       }
     </header>
 
-    <section class="facts" aria-label="Informations sur le projet">
+    <section class="facts" aria-label="Informations sur le projet" data-reveal>
       <div><strong>Date</strong><span>{project.date}</span></div>
       <div>
         <strong>Rôle</strong><span>{project.role || project.creation}</span>
@@ -79,7 +79,7 @@ const description =
     <div class="details">
       {
         project.challenge && (
-          <section>
+          <section data-reveal data-liquid>
             <p class="eyebrow">Contexte</p>
             <h2>La problématique</h2>
             <p>{project.challenge}</p>
@@ -88,7 +88,7 @@ const description =
       }
       {
         project.solution && (
-          <section>
+          <section data-reveal data-liquid>
             <p class="eyebrow">Approche</p>
             <h2>La solution apportée</h2>
             <p>{project.solution}</p>
@@ -97,7 +97,7 @@ const description =
       }
       {
         project.results.length > 0 && (
-          <section>
+          <section data-reveal data-liquid>
             <p class="eyebrow">Impact</p>
             <h2>Les résultats</h2>
             <ul>
@@ -110,7 +110,7 @@ const description =
       }
       {
         project.logos.length > 0 && (
-          <section>
+          <section data-reveal data-liquid>
             <p class="eyebrow">Stack</p>
             <h2>Technologies utilisées</h2>
             <ul class="tech-list">
@@ -123,14 +123,14 @@ const description =
       }
       {
         project.testimonial && (
-          <blockquote>
+          <blockquote data-reveal>
             <p>“{project.testimonial}”</p>
           </blockquote>
         )
       }
     </div>
 
-    <section class="contact-cta">
+    <section class="contact-cta" data-reveal>
       <div>
         <p class="eyebrow">Votre projet</p>
         <h2>Besoin d’un site rapide et maintenable ?</h2>
@@ -212,6 +212,17 @@ const description =
     padding: 0.8rem 1.2rem;
     border-radius: 999px;
     font-weight: 800;
+    transition: scale var(--duration-liquid) var(--ease-liquid);
+  }
+
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    scale: 1.05;
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active {
+    scale: 0.94;
   }
 
   .btn-primary {
