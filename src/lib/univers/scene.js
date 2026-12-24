@@ -114,7 +114,6 @@ export function startUnivers({
   }
 
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const effect = new OutlineEffect(renderer, {
     defaultThickness: 0.0042,
@@ -173,6 +172,11 @@ export function startUnivers({
   const projected = new THREE.Vector3();
   const scratch = new THREE.Vector3();
   const robotGoal = new THREE.Vector3();
+  const heroShift = new THREE.Vector3();
+  const lastHero = new THREE.Vector3();
+  const cameraAnchor = new THREE.Vector3();
+  const cameraOffset = new THREE.Vector3();
+  const lookOffset = new THREE.Vector3();
 
   // ---------- Étiquettes HTML accrochées aux objets 3D
   const tags = [];
@@ -374,6 +378,8 @@ export function startUnivers({
   scene.add(hero.root);
 
   // « lead » : avance (ou retard) du robot sur le personnage, en distance.
+  // « arc » : détour (côté caméra, hauteur) pour rejoindre sa place autour
+  // du personnage sans le traverser.
   const robotConfigs = [
     {
       robot: createRobot(kit, 'plan'),
@@ -381,7 +387,8 @@ export function startUnivers({
       side: -0.35,
       height: 1.95,
       seed: 0.4,
-      formation: [0.7, -0.4, 2.45],
+      formation: [0.7, -0.4, 2.3],
+      arc: [0, 0.4],
     },
     {
       robot: createRobot(kit, 'build'),
@@ -390,6 +397,7 @@ export function startUnivers({
       height: 1.45,
       seed: 2.1,
       formation: [-1.35, -0.5, 1.95],
+      arc: [-0.9, 1.0],
     },
     {
       robot: createRobot(kit, 'check'),
@@ -398,6 +406,7 @@ export function startUnivers({
       height: 1.25,
       seed: 4.3,
       formation: [1.6, 0.4, 0.62],
+      arc: [1.5, 0.2],
     },
   ];
   robotConfigs.forEach((config) => {
@@ -423,6 +432,7 @@ export function startUnivers({
     walk: 0,
     idle: 0,
     lastDistance: null,
+    speed: 0,
     width: 0,
     height: 0,
     portrait: false,
@@ -470,7 +480,7 @@ export function startUnivers({
     const from = segment === 0 ? HERO_START : stops[segment - 1].hero;
     const distance = lerp(from, stops[segment].hero, smooth(walk));
 
-    let settle = smooth(clamp01((walk - 0.86) / 0.14));
+    let settle = smooth(clamp01((walk - 0.78) / 0.14));
     let settled = segment;
     if (segment > 0) {
       const leaving = 1 - smooth(clamp01(walk / 0.1));
@@ -482,7 +492,7 @@ export function startUnivers({
 
     let stage = 'walk';
     if (p < 0.012) stage = 'intro';
-    else if (walk >= 0.93) stage = STOP_KEYS[segment];
+    else if (walk >= 0.9) stage = STOP_KEYS[segment];
     else if (segment > 0 && walk < 0.035) stage = STOP_KEYS[segment - 1];
 
     return { segment, walk, distance, settle, settled, stage };
@@ -510,13 +520,17 @@ export function startUnivers({
       .addScaledVector(right, config.formation[1]);
     scratch.y += config.formation[2];
     robotGoal.lerp(scratch, settle);
+    const detour = Math.sin(settle * Math.PI);
+    robotGoal.addScaledVector(right, config.arc[0] * detour);
+    robotGoal.y += config.arc[1] * detour;
 
-    // Il suit sa place avec un léger retard : c’est ce qui le rend vivant.
+    // Il se déplace avec le personnage, et rejoint sa place avec un léger
+    // retard : c’est ce qui le rend vivant.
     if (!config.ready || reducedMotion) {
       config.position.copy(robotGoal);
       config.ready = true;
     } else {
-      config.position.lerp(robotGoal, 1 - Math.exp(-delta * 7));
+      config.position.add(heroShift).lerp(robotGoal, 1 - Math.exp(-delta * 7));
     }
 
     robot.root.position.copy(config.position);
@@ -579,7 +593,16 @@ export function startUnivers({
     state.lastDistance = distance;
     const moving = Math.abs(travelled) > 0.0008;
     state.walk += ((moving ? 1 : 0) - state.walk) * (1 - Math.exp(-delta * 9));
-    state.phase += travelled * 6.2;
+    // Au-delà d’une certaine allure, les jambes ne vont pas plus vite.
+    state.phase +=
+      Math.sign(travelled) * Math.min(Math.abs(travelled) * 6.2, delta * 16);
+    const speed = delta > 0 ? Math.abs(travelled) / delta : 0;
+    state.speed += (speed - state.speed) * (1 - Math.exp(-delta * 5));
+
+    // Déplacement du personnage depuis l’image précédente.
+    if (travelled === 0) heroShift.set(0, 0, 0);
+    else heroShift.subVectors(heroPosition, lastHero);
+    lastHero.copy(heroPosition);
     state.idle = moving ? 0 : state.idle + delta;
 
     hero.root.position.copy(heroPosition);
@@ -674,28 +697,31 @@ export function startUnivers({
     }
 
     // Caméra : sur la droite du personnage, légèrement de face. Il avance
-    // ainsi vers la droite de l’écran, visage visible.
+    // ainsi vers la droite de l’écran, visage visible. Elle recule un peu
+    // quand il va vite, et reste accrochée à lui pour ne jamais le perdre.
     const zoom =
-      (state.portrait ? 1.5 : 1) * lerp(1, state.portrait ? 1 : 0.8, settle);
+      (state.portrait ? 1.5 : 1) *
+      lerp(1, state.portrait ? 1 : 0.8, settle) *
+      (1 + 0.3 * smooth(clamp01(state.speed / 40)));
     cameraGoal
-      .copy(heroPosition)
+      .set(0, lerp(3.2, 2.0, settle) * zoom, 0)
       .addScaledVector(right, 8 * zoom)
       .addScaledVector(forward, lerp(3.6, 1.0, settle) * zoom);
-    cameraGoal.y += lerp(3.2, 2.0, settle) * zoom;
-    cameraTarget
-      .copy(heroPosition)
-      .addScaledVector(forward, lerp(1.7, 0.5, settle));
-    cameraTarget.y += 1.0;
+    cameraTarget.set(0, 1, 0).addScaledVector(forward, lerp(1.7, 0.5, settle));
 
     if (!cameraReady || reducedMotion) {
-      camera.position.copy(cameraGoal);
-      lookAt.copy(cameraTarget);
+      cameraAnchor.copy(heroPosition);
+      cameraOffset.copy(cameraGoal);
+      lookOffset.copy(cameraTarget);
       cameraReady = true;
     } else {
       const ease = 1 - Math.exp(-delta * 3.2);
-      camera.position.lerp(cameraGoal, ease);
-      lookAt.lerp(cameraTarget, ease);
+      cameraAnchor.lerp(heroPosition, 1 - Math.exp(-delta * 18));
+      cameraOffset.lerp(cameraGoal, ease);
+      lookOffset.lerp(cameraTarget, ease);
     }
+    camera.position.copy(cameraAnchor).add(cameraOffset);
+    lookAt.copy(cameraAnchor).add(lookOffset);
     camera.lookAt(lookAt);
     sky.group.position.copy(camera.position);
 
@@ -755,13 +781,15 @@ export function startUnivers({
     });
   }
 
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
+  timer.connect(document);
   let frame = 0;
 
-  function tick() {
+  function tick(timestamp) {
     frame = requestAnimationFrame(tick);
-    const delta = Math.min(clock.getDelta(), 0.05);
-    update(clock.elapsedTime, delta);
+    timer.update(timestamp);
+    const delta = Math.min(timer.getDelta(), 0.05);
+    update(timer.getElapsed(), delta);
     effect.render(scene, camera);
     placeTags();
   }
@@ -781,6 +809,7 @@ export function startUnivers({
   return {
     stop() {
       cancelAnimationFrame(frame);
+      timer.dispose();
       renderer.dispose();
     },
   };
