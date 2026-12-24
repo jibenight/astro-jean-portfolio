@@ -29,6 +29,7 @@ npm run format          # Prettier (writes files)
 npm run test:api        # Express API tests
 npm run test:worker     # Worker and shared contact logic tests
 npm run test:e2e        # Playwright + axe (starts the dev server itself)
+npm run cv              # Regenerate public/CV-Jean-Nguyen.pdf from scripts/cv/cv.html
 ```
 
 To test the contact form in development, run `npm run dev` and `npm run api` together.
@@ -74,6 +75,11 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 - Entries live in `src/content/portfolio/*.md`; the schema is in `src/content.config.ts`. If it changes, update the CMS fields in `public/admin/config.yml` too.
 - `src/lib/portfolio.js` loads, sorts and categorizes entries. Without an explicit `category`, it is inferred from `logos`. Featured entries in the `Agents IA` category are listed first in `Portfolio.astro`.
 - Images live in `src/assets/images/images_portfolio/`. Entries reference them as `/images/portfolio/<file>`; only the filename is used to find the asset.
+
+### CV
+
+- `scripts/cv/cv.html` is the source of the downloadable CV. After editing it, run `npm run cv` and commit the regenerated `public/CV-Jean-Nguyen.pdf`.
+- The CV must fit on one A4 page and must not show a postal address. Keep it consistent with `About.astro`.
 
 ### Conventions
 

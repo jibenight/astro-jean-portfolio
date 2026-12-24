@@ -11,7 +11,7 @@ results:
   - 'Sage 100 utilisable dans le navigateur et sur Windows, macOS, iOS et Android'
   - 'Compatible avec Sage 100, de la version 7 à la version 12'
   - 'Référencé sur le Sage Marketplace'
-date: '2026-02-01'
+date: '2026-01-01'
 href: 'https://www.sensaas.fr/'
 category: 'Agents IA'
 featured: true

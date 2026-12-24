@@ -167,6 +167,17 @@ test('présente SenSaaS en tête du portfolio', async ({ page }) => {
   await expect(page.locator('.tech-list')).toHaveCount(0);
 });
 
+test('propose le CV en téléchargement', async ({ page, request }) => {
+  await page.goto('/#about');
+  await expect(
+    page.getByRole('link', { name: 'Télécharger mon CV' }),
+  ).toHaveAttribute('href', '/CV-Jean-Nguyen.pdf');
+
+  const cv = await request.get('/CV-Jean-Nguyen.pdf');
+  expect(cv.ok()).toBeTruthy();
+  expect(cv.headers()['content-type']).toContain('application/pdf');
+});
+
 test('filtre le portfolio et conserve son accessibilité', async ({ page }) => {
   await page.goto('/#portfolio');
 

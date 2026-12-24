@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>CV — Jean Nguyen, spécialiste du développement par IA</title>
+    <meta name="author" content="Jean Nguyen" />
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      :root {
+        --brand-50: #eff8ff;
+        --brand-100: #dbefff;
+        --brand-300: #77c8ff;
+        --brand-500: #1da5fe;
+        --brand-600: #0d8ae8;
+        --brand-700: #075f9f;
+        --neutral-0: #ffffff;
+        --neutral-50: #f7f9fc;
+        --neutral-200: #dce5ee;
+        --neutral-300: #c5d1dc;
+        --neutral-700: #40566a;
+        --neutral-900: #0b1524;
+        --neutral-950: #07111f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-family:
+          ui-rounded,
+          'Nunito',
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        font-size: 8.3pt;
+        line-height: 1.42;
+        color: var(--neutral-900);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        overflow: hidden;
+        background: var(--neutral-50);
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      ol {
+        margin: 0;
+      }
+
+      ul,
+      ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* En-tête sombre, comme les panneaux du site */
+      header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4mm 9mm;
+        align-items: center;
+        padding: 7mm 13mm 5mm;
+        color: var(--neutral-0);
+        background:
+          radial-gradient(
+            circle at 88% 20%,
+            rgba(29, 165, 254, 0.32),
+            transparent 46%
+          ),
+          var(--neutral-950);
+      }
+
+      .kicker {
+        color: var(--brand-500);
+        font-size: 6.6pt;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin-top: 2mm;
+        font-size: 28pt;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+
+      h1 span {
+        display: block;
+        color: var(--brand-500);
+      }
+
+      .pitch {
+        max-width: 128mm;
+        margin-top: 3mm;
+        color: #d5dee8;
+        font-size: 8.8pt;
+        line-height: 1.45;
+      }
+
+      .portrait {
+        width: 29mm;
+        height: 29mm;
+        border: 0.8mm solid rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        box-shadow: 0 0 0 1.8mm rgba(29, 165, 254, 0.22);
+      }
+
+      .contact {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        gap: 1.8mm;
+      }
+
+      .contact li {
+        padding: 1mm 2.8mm;
+        border: 0.25mm solid rgba(255, 255, 255, 0.24);
+        border-radius: 99mm;
+        font-size: 7.3pt;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      /* Corps : cartes blanches sur fond clair */
+      main {
+        display: grid;
+        flex: 1;
+        grid-template-columns: 1fr 62mm;
+        gap: 4mm;
+        padding: 5mm 13mm 0;
+      }
+
+      .column {
+        display: flex;
+        flex-direction: column;
+        gap: 3.2mm;
+      }
+
+      .column > section:last-child {
+        flex: 1;
+      }
+
+      section {
+        padding: 3.8mm 4.6mm;
+        border: 0.25mm solid var(--neutral-200);
+        border-radius: 4mm;
+        background: var(--neutral-0);
+      }
+
+      h2 {
+        margin-bottom: 2.6mm;
+        font-size: 12pt;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+      }
+
+      h2 small {
+        display: block;
+        margin-bottom: 1mm;
+        color: var(--brand-700);
+        font-size: 6.2pt;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h3 {
+        font-size: 9.4pt;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      h3 span {
+        color: var(--neutral-700);
+        font-weight: 500;
+      }
+
+      .muted {
+        color: var(--neutral-700);
+      }
+
+      /* Parcours */
+      .timeline li {
+        display: grid;
+        grid-template-columns: 21mm 1fr;
+        gap: 4mm;
+        padding: 1.6mm 0;
+        border-top: 0.25mm solid var(--neutral-200);
+      }
+
+      .timeline li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .timeline li:last-child {
+        padding-bottom: 0;
+      }
+
+      .date {
+        align-self: start;
+        padding: 0.9mm 0;
+        border-radius: 99mm;
+        color: var(--brand-700);
+        font-size: 7pt;
+        font-weight: 800;
+        text-align: center;
+        background: var(--brand-50);
+      }
+
+      .current .date {
+        color: var(--neutral-0);
+        background: var(--brand-600);
+      }
+
+      .timeline p {
+        margin-top: 0.8mm;
+        color: var(--neutral-700);
+      }
+
+      .points {
+        margin-top: 1.2mm;
+      }
+
+      .points li {
+        position: relative;
+        display: block;
+        padding: 0 0 0 3.2mm;
+        border: 0;
+        color: var(--neutral-700);
+      }
+
+      .points li + li {
+        margin-top: 0.6mm;
+      }
+
+      .points li::before {
+        position: absolute;
+        top: 1.55mm;
+        left: 0;
+        width: 1.2mm;
+        height: 1.2mm;
+        border-radius: 50%;
+        background: var(--brand-500);
+        content: '';
+      }
+
+      /* Projets */
+      .projects li {
+        padding: 1.7mm 0;
+        border-top: 0.25mm solid var(--neutral-200);
+      }
+
+      .projects li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .projects li:last-child {
+        padding-bottom: 0;
+      }
+
+      .projects h3 {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      .projects a {
+        color: var(--brand-700);
+        font-size: 7.2pt;
+        font-weight: 700;
+      }
+
+      .projects p {
+        margin-top: 0.4mm;
+        color: var(--neutral-700);
+      }
+
+      /* Colonne de droite */
+      .tools li + li {
+        margin-top: 1.7mm;
+      }
+
+      .tools strong {
+        display: block;
+        font-size: 8.8pt;
+      }
+
+      .tools span {
+        color: var(--neutral-700);
+        font-size: 7.8pt;
+      }
+
+      .steps li {
+        display: grid;
+        grid-template-columns: 6mm 1fr;
+        gap: 2.6mm;
+        align-items: start;
+      }
+
+      .steps li + li {
+        margin-top: 1.8mm;
+      }
+
+      .steps b {
+        display: grid;
+        height: 6mm;
+        border-radius: 1.8mm;
+        color: var(--neutral-0);
+        font-size: 7pt;
+        background: var(--brand-600);
+        place-items: center;
+      }
+
+      .steps strong {
+        display: block;
+        font-size: 8.8pt;
+      }
+
+      .steps span {
+        color: var(--neutral-700);
+        font-size: 7.8pt;
+      }
+
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2mm;
+      }
+
+      .pills li {
+        padding: 0.6mm 2mm;
+        border: 0.25mm solid var(--brand-100);
+        border-radius: 99mm;
+        color: var(--brand-700);
+        font-size: 7.1pt;
+        font-weight: 600;
+        background: var(--brand-50);
+      }
+
+      .stack-title {
+        margin: 2.2mm 0 1.4mm;
+        color: var(--neutral-700);
+        font-size: 6.2pt;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      footer {
+        padding: 1.6mm 13mm 2.6mm;
+        color: var(--neutral-700);
+        font-size: 6.8pt;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="kicker">Curriculum vitæ</p>
+        <h1>
+          Jean Nguyen
+          <span>Développement par IA.</span>
+        </h1>
+        <p class="pitch">
+          Spécialiste du développement par IA. Je cadre le besoin, je fais
+          travailler des agents IA et je contrôle le résultat avant toute mise
+          en ligne. Neuf ans de développement web me permettent de juger ce
+          qu’un agent produit.
+        </p>
+      </div>
+      <img class="portrait" src="portrait.jpg" alt="Portrait de Jean Nguyen" />
+      <ul class="contact">
+        <li>Avignon, France · Full remote</li>
+        <li><a href="tel:+33611451856">+33 6 11 45 18 56</a></li>
+        <li>
+          <a href="mailto:contact@jean-nguyen.dev">contact@jean-nguyen.dev</a>
+        </li>
+        <li><a href="https://jean-nguyen.dev">jean-nguyen.dev</a></li>
+        <li><a href="https://github.com/jibenight">github.com/jibenight</a></li>
+        <li>
+          <a href="https://www.linkedin.com/in/nguyen-jean/"
+            >linkedin.com/in/nguyen-jean</a
+          >
+        </li>
+      </ul>
+    </header>
+
+    <main>
+      <div class="column">
+        <section>
+          <h2><small>Parcours</small>Expérience</h2>
+          <ol class="timeline">
+            <li class="current">
+              <span class="date">Depuis janv. 2026</span>
+              <div>
+                <h3>
+                  SenSaaS <span>— Développement logiciel par IA, en poste</span>
+                </h3>
+                <p>
+                  Application web et mobile qui rend Sage 100 accessible partout
+                  : ventes, achats, stocks et comptabilité.
+                </p>
+                <ul class="points">
+                  <li>
+                    Développement au sein de l’équipe avec des agents IA :
+                    architecture, code, refonte de l’existant et audit qualité.
+                  </li>
+                  <li>
+                    Règles écrites avant le code, contrôles automatiques,
+                    validation humaine avant mise en ligne.
+                  </li>
+                </ul>
+              </div>
+            </li>
+            <li>
+              <span class="date">2023 – 2025</span>
+              <div>
+                <h3>Congé parental</h3>
+              </div>
+            </li>
+            <li>
+              <span class="date">2023</span>
+              <div>
+                <h3>GospelEvent <span>— Front-end WordPress</span></h3>
+                <p>
+                  Optimisation des Core Web Vitals, images WebP automatiques et
+                  accompagnement d’un développeur junior.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="date">2022 – 2023</span>
+              <div>
+                <h3>Itiaki <span>— Développeur front-end</span></h3>
+                <p>
+                  Intégration du site vitrine et des interfaces reliées au
+                  back-office Django.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="date">2022</span>
+              <div>
+                <h3>Opti Digital <span>— Front-end publicité</span></h3>
+                <p>
+                  Intégration et optimisation de tags publicitaires, débogage et
+                  contrôle avec Google Tag Manager.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="date">2021 – 2022</span>
+              <div>
+                <h3>Îlot des arts <span>— Front-end et back-office</span></h3>
+                <p>
+                  Refonte du site, back-office PHP/MySQL et réservation en ligne
+                  des ateliers.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="date">Depuis 2017</span>
+              <div>
+                <h3>Développeur web et formateur <span>— Freelance</span></h3>
+                <p>
+                  Sites sur mesure pour une quinzaine de clients (WordPress,
+                  Ghost). Formations HTML, CSS et WordPress dès 2019.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h2><small>Sélection</small>Projets</h2>
+          <ul class="projects">
+            <li>
+              <h3>
+                Ce portfolio
+                <a href="https://jean-nguyen.dev/projets/ce-portfolio/"
+                  >jean-nguyen.dev</a
+                >
+              </h3>
+              <p>
+                Développé avec des agents IA. Accueil mobile : de 1 665 Ko à 66
+                Ko.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Get-Password
+                <a href="https://get-password.com/">get-password.com</a>
+              </h3>
+              <p>
+                Générateur de mots de passe open source, construit avec Astro.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Chatbot multi-modèles
+                <a href="https://github.com/jibenight/React-ChatGPT"
+                  >github.com/jibenight/React-ChatGPT</a
+                >
+              </h3>
+              <p>Une interface pour OpenAI, Claude, Gemini, Mistral et Groq.</p>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="column">
+        <section>
+          <h2><small>Spécialité</small>Développement par IA</h2>
+          <ul class="tools">
+            <li>
+              <strong>Claude Code & Codex</strong>
+              <span>Plan, code, tests et audit</span>
+            </li>
+            <li>
+              <strong>AGENTS.md</strong>
+              <span>Règles que les agents suivent</span>
+            </li>
+            <li>
+              <strong>MCP</strong>
+              <span>Docs, navigateur, services connectés</span>
+            </li>
+            <li>
+              <strong>Tests & CI</strong>
+              <span>Contrôles bloquant la mise en ligne</span>
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2><small>Méthode</small>Trois étapes</h2>
+          <ol class="steps">
+            <li>
+              <b>01</b>
+              <div>
+                <strong>Cadrer</strong>
+                <span>Besoin et critères écrits d’abord</span>
+              </div>
+            </li>
+            <li>
+              <b>02</b>
+              <div>
+                <strong>Construire avec les agents</strong>
+                <span>Code, refonte, documentation</span>
+              </div>
+            </li>
+            <li>
+              <b>03</b>
+              <div>
+                <strong>Contrôler et décider</strong>
+                <span>Tests, puis validation humaine</span>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h2><small>Compétences</small>Stack et savoir-être</h2>
+          <ul class="pills">
+            <li>JavaScript</li>
+            <li>HTML / CSS</li>
+            <li>React</li>
+            <li>Astro</li>
+            <li>Node.js</li>
+            <li>PHP</li>
+            <li>WordPress</li>
+            <li>Git & CI</li>
+            <li>Linux / Bash</li>
+          </ul>
+          <p class="stack-title">Savoir-être</p>
+          <ul class="pills">
+            <li>Cadrage</li>
+            <li>Esprit critique</li>
+            <li>Pédagogie</li>
+            <li>Autonomie</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2><small>Formation</small>IFOCOP, 2017</h2>
+          <p class="muted">
+            Développeur intégrateur web. Diplôme reconnu par l’État, niveau II.
+          </p>
+          <p class="muted">Langues : français, anglais.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      Ce CV est généré depuis le code de mon portfolio — jean-nguyen.dev
+    </footer>
+  </body>
+</html>
