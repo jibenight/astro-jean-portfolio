@@ -632,8 +632,29 @@ const metrics = [
       padding: 1.5rem;
     }
 
+    /* Chiffres clés sur deux colonnes plutôt qu’une longue pile. */
     .metrics {
-      flex-direction: column;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .metric-item {
+      padding: 0.8rem 0.85rem;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+    }
+
+    .metric-label {
+      font-size: var(--font-size-xs);
+      letter-spacing: 0.04rem;
+    }
+
+    /* Zone tactile confortable pour le sélecteur Soft / Hard. */
+    .toggle-btn {
+      min-height: 40px;
+      padding: 0.5rem 0.9rem;
     }
   }
 </style>

@@ -107,12 +107,62 @@ test('affiche le menu hamburger sur mobile', async ({ page }) => {
   const menuButton = page.getByRole('button', { name: 'Ouvrir le menu' });
   await expect(menuButton).toBeVisible();
   await expect(page.locator('.bg-video')).toBeHidden();
+  // Le voile est fondu dans le fond : la photo reste la dernière couche.
   await expect(page.locator('#home')).toHaveCSS(
     'background-position',
-    '20% 50%',
+    /20% 50%$/,
   );
   await menuButton.click();
   await expect(page.getByRole('button', { name: 'Portfolio' })).toBeVisible();
+});
+
+test('garde tout l’accueil accessible sur un téléphone', async ({ page }) => {
+  const home = page.locator('#home');
+  const cvLink = home.getByRole('link', { name: 'Télécharger mon CV' });
+  const lastMarker = home.locator('.kpis span').last();
+
+  // Hauteur réellement visible sur un iPhone, barres du navigateur comprises.
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await expect(cvLink).toBeInViewport({ ratio: 1 });
+  await expect(lastMarker).toBeInViewport({ ratio: 1 });
+
+  // Sur un écran plus petit, l’accueil défile au lieu de couper son contenu.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await lastMarker.scrollIntoViewIfNeeded();
+  await expect(lastMarker).toBeInViewport({ ratio: 1 });
+  expect(await home.evaluate((el) => el.scrollWidth > el.clientWidth + 1)).toBe(
+    false,
+  );
+
+  // En paysage, les libellés du menu ne recouvrent plus le contenu.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(
+    page.getByRole('button', { name: 'Ouvrir le menu' }),
+  ).toBeVisible();
+  await expect(page.locator('#header-wrapper nav')).toBeHidden();
+  await cvLink.scrollIntoViewIfNeeded();
+  await expect(cvLink).toBeInViewport({ ratio: 1 });
+});
+
+test('ne déborde pas sur un petit téléphone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+
+  for (const id of ['about', 'skills', 'portfolio', 'contact']) {
+    await page.goto(`/#${id}`);
+    const section = page.locator(`#${id}`);
+    await expect(section).toBeVisible();
+    expect(
+      await section.evaluate((el) => el.scrollWidth > el.clientWidth + 1),
+      `débordement horizontal dans #${id}`,
+    ).toBe(false);
+  }
+
+  // Champs à 16 px au minimum, sinon iOS zoome à la saisie.
+  await expect(page.locator('#contact input[name="email"]')).toHaveCSS(
+    'font-size',
+    '16px',
+  );
 });
 
 test('rend une étude de cas et le sitemap', async ({ page, request }) => {

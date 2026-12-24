@@ -748,6 +748,49 @@ const isAvailable = true;
 
     .cta-card {
       flex-direction: column;
+      align-items: stretch;
+    }
+
+    /* Cartes du parcours : même marge en haut et en bas. */
+    .timeline-card h4 {
+      margin: 0 0 var(--space-2);
+    }
+
+    .timeline-card p {
+      margin: 0;
+    }
+
+    /* Fun facts : icône à gauche, texte à droite, deux fois moins haut. */
+    .fact-card {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      column-gap: var(--space-4);
+      align-items: start;
+    }
+
+    .fact-card :global(img) {
+      grid-row: 1 / span 2;
+    }
+
+    .fact-card h4 {
+      margin: 0;
+    }
+
+    .fact-card p {
+      margin: var(--space-1) 0 0;
+    }
+
+    /* Boutons empilés sur toute la largeur. */
+    .cta-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: stretch;
+      gap: var(--space-3);
+    }
+
+    .cta-actions :global(.ui-button) {
+      width: 100%;
+      min-height: 48px;
     }
   }
 </style>

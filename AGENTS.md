@@ -52,7 +52,8 @@ Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaSc
 - Home, About, Portfolio, Skills and Contact are `.panel` wrappers (`#about-wrapper`, etc.). Only one section shows at a time, with slide animations.
 - Any element with `data-target="<section>"` opens a section. `window.closeSection(id)` closes it.
 - The script also handles URL hashes and browser history, `inert`/`aria-hidden`, focus, the Escape key and `prefers-reduced-motion`. Preserve these when changing navigation.
-- Desktop slides in 4 directions; at 768px and below, a hamburger menu and vertical slides are used.
+- Desktop slides in 4 directions. On phones, a hamburger menu and vertical slides are used. "Phone" means `(max-width: 768px), (max-height: 520px)` (portrait or landscape): keep this query identical in `Header.astro`, `Home.astro` and `isSmallScreen()` in `index.astro`.
+- On phones the home panel scrolls when its content is taller than the visible area. Check changes to the hero at 390×664 (an iPhone with the browser bars showing), not only at 390×844.
 
 ### Styles
 

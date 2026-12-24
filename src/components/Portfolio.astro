@@ -1058,9 +1058,24 @@ const getProjectYear = (project: { date: string }) =>
       padding-top: 6.5rem;
     }
 
+    /* « Des agents IA, » tient sur une ligne. */
     .intro-grid h2 {
-      font-size: clamp(3.2rem, 16vw, 5rem);
+      font-size: clamp(2.5rem, 13vw, 5rem);
       line-height: var(--line-height-tight);
+    }
+
+    /* Zones tactiles : au moins 44 px de haut. */
+    .intro-link {
+      min-height: 44px;
+      margin-top: var(--space-3);
+    }
+
+    .external-links a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      font-size: 0.85rem;
     }
 
     .portfolio-metrics {
@@ -1091,12 +1106,20 @@ const getProjectYear = (project: { date: string }) =>
       margin-bottom: 0.7rem;
     }
 
+    /* Le fondu à droite signale que la liste défile. */
     .filter-chips {
       flex-wrap: nowrap;
       overflow-x: auto;
       margin-right: 4.5rem;
+      padding-right: 1.5rem;
       padding-bottom: 0.25rem;
       scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        #000 calc(100% - 2rem),
+        transparent
+      );
+      mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
     }
 
     .filter-chips::-webkit-scrollbar {

@@ -6,7 +6,7 @@ import heroImage from '../assets/images/background-jean-Q100.jpg';
 import Button from './ui/Button.astro';
 
 const videoMedia =
-  '(min-width: 769px) and (prefers-reduced-motion: no-preference)';
+  '(min-width: 769px) and (min-height: 521px) and (prefers-reduced-motion: no-preference)';
 const heroPoster = await getImage({
   src: heroImage,
   width: 1920,
@@ -190,32 +190,118 @@ const heroPoster = await getImage({
     }
   }
 
-  @media (max-width: 768px) {
+  /* Téléphones, en portrait comme en paysage : pas de vidéo, et l’accueil
+     défile si son contenu dépasse la hauteur visible. Le voile est fondu
+     dans le fond pour rester en place pendant le défilement. */
+  @media (max-width: 768px), (max-height: 520px) {
     #home {
-      background-position: 20% center;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      align-items: flex-start;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(7, 17, 31, 0.6),
+          rgba(7, 17, 31, 0.16) 36%,
+          rgba(7, 17, 31, 0.84) 80%
+        ),
+        radial-gradient(
+          circle at 20% 20%,
+          color-mix(in srgb, var(--color-brand-600) 32%, transparent),
+          rgba(7, 17, 31, 0.76)
+        ),
+        var(--color-neutral-950) var(--hero-poster) 20% center / cover no-repeat;
     }
 
-    .bg-video {
+    .bg-video,
+    .overlay {
       display: none;
+    }
+
+    /* Centré quand il y a la place, calé en haut sinon. */
+    .hero-content {
+      margin-block: auto;
     }
   }
 
   @media (max-width: 640px) {
     .eyebrow {
       max-width: calc(100% - 4rem);
+      letter-spacing: 0.14rem;
     }
 
+    /* Trois lignes, comme sur ordinateur. */
     h1 {
-      font-size: clamp(3rem, 14vw, 4.6rem);
+      max-width: none;
+      font-size: clamp(2.1rem, 11vw, 4.6rem);
     }
 
-    .hero-content {
-      padding-bottom: 4rem;
+    .lead {
+      font-size: var(--font-size-md);
     }
 
-    /* Trois boutons empilés : espacement réduit pour tenir à l’écran. */
+    /* Bouton principal sur toute la largeur, les deux autres côte à côte. */
     .hero-cta {
-      gap: var(--space-4);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .hero-cta > :global(.ui-button) {
+      min-height: 48px;
+      padding-inline: var(--space-2);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .hero-cta > :global(.ui-button:first-child) {
+      grid-column: 1 / -1;
+      font-size: var(--font-size-md);
+    }
+
+    /* Les trois repères deviennent une seule carte en verre. */
+    .kpis {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: 0;
+      margin-top: var(--space-1);
+      padding: 0.2rem 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-lg);
+      background: rgba(7, 17, 31, 0.42);
+      box-shadow: var(--glass-edge);
+      opacity: 1;
+    }
+
+    .kpis span {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      gap: var(--space-3);
+      padding: 0.5rem 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      font-size: 0.85rem;
+      text-shadow: none;
+    }
+
+    .kpis span + span {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .kpis strong {
+      color: var(--color-brand-300);
+    }
+  }
+
+  @media (max-width: 379px) {
+    .hero-cta {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 

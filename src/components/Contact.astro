@@ -642,7 +642,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     }
 
     .contact-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .contact-info,
@@ -664,8 +664,66 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       width: 100%;
     }
 
+    /* Les trois cartes gardent la même forme : icône à gauche, texte à
+       droite, y compris pour l’adresse e-mail, plus longue. */
     .contact-card {
-      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+
+    .contact-card .icon {
+      flex: 0 0 52px;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+    }
+
+    .contact-card .icon img {
+      width: 38px;
+      height: 38px;
+    }
+
+    .contact-card > div:last-child {
+      min-width: 0;
+    }
+
+    .contact-card strong {
+      overflow-wrap: anywhere;
+      font-size: 0.95rem;
+    }
+
+    /* 16 px au minimum : en dessous, iOS zoome sur le champ à la saisie. */
+    .contact-form input,
+    .contact-form select,
+    .contact-form textarea {
+      font-size: 1rem;
+    }
+
+    .legal-link a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: var(--space-4);
+    }
+  }
+
+  /* Petits téléphones : le contrôle anti-spam fait 300 px de large au
+     minimum. Les marges sont réduites pour qu’il tienne sans déborder. */
+  @media (max-width: 400px) {
+    #contact {
+      padding-inline: var(--space-3);
+    }
+
+    .contact-info,
+    .contact-form {
+      padding-inline: var(--space-3);
+    }
+  }
+
+  @media (max-width: 347px) {
+    .turnstile-container {
+      zoom: 0.88;
     }
   }
 </style>

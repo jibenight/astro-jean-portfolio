@@ -112,8 +112,15 @@ import Contact from '../components/Contact.astro';
       el.classList.add(animClass);
     }
 
+    /* Même seuil que le menu hamburger (Header.astro) : téléphone en
+       portrait ou en paysage. */
+    function isSmallScreen() {
+      return window.matchMedia('(max-width: 768px), (max-height: 520px)')
+        .matches;
+    }
+
     function directionFor(sectionId) {
-      return window.innerWidth <= 768 ? 'up' : desktopDirections[sectionId];
+      return isSmallScreen() ? 'up' : desktopDirections[sectionId];
     }
 
     function openSection(
@@ -163,7 +170,7 @@ import Contact from '../components/Contact.astro';
 
     window.closeSection = function (sectionId, { updateHistory = true } = {}) {
       if (!sections[sectionId]) return;
-      const isMobile = window.innerWidth <= 768;
+      const isMobile = isSmallScreen();
       const opposite = { down: 'up', up: 'down', left: 'right', right: 'left' };
       const direction = isMobile
         ? 'down'
