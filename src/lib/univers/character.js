@@ -123,13 +123,14 @@ export function createCharacter(kit, { outfit = 'tee' } = {}) {
   nose.scale.set(1.05, 0.8, 0.9);
   head.add(nose);
 
-  // Sourire large, bouche fermée.
+  // Sourire large, bouche fermée : un trait fin, dans un ton chaud plutôt
+  // qu’en noir, et sans contour.
   const smile = mesh(
-    new THREE.TorusGeometry(0.074, 0.0125, 8, 24, Math.PI * 0.7),
-    ink,
+    new THREE.TorusGeometry(0.074, 0.0085, 8, 24, Math.PI * 0.7),
+    toon(COLORS.lip, { rim: 0, outline: false }),
     { cast: false },
   );
-  smile.position.set(0, -0.07, 0.207);
+  smile.position.set(0, -0.07, 0.209);
   smile.rotation.set(0.15, 0, Math.PI * 1.15);
   head.add(smile);
 

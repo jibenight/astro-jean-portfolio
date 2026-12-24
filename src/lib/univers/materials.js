@@ -7,6 +7,7 @@ export const COLORS = {
   skin: 0xedbf96,
   skinShade: 0xd99f78,
   blush: 0xff8f8f,
+  lip: 0xb8614c,
   sweater: 0x1a2233,
   trousers: 0x40516d,
   shoe: 0xf8fafc,
