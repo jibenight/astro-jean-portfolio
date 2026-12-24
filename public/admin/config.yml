@@ -102,7 +102,7 @@ collections:
         name: category
         widget: select
         required: false
-        options: [Custom build, WordPress, Ghost / Headless]
+        options: [Agents IA, Custom build, WordPress, Ghost / Headless]
       - label: Mettre en avant
         name: featured
         widget: boolean

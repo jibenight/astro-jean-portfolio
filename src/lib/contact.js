@@ -6,6 +6,7 @@ export const contactSchema = z
     email: z.string().trim().max(254).pipe(z.email()),
     projectType: z
       .enum([
+        'Développement avec agents IA',
         'Site vitrine',
         'E-commerce',
         'Refonte',

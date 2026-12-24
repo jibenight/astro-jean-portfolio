@@ -72,7 +72,7 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 ### Portfolio content
 
 - Entries live in `src/content/portfolio/*.md`; the schema is in `src/content.config.ts`. If it changes, update the CMS fields in `public/admin/config.yml` too.
-- `src/lib/portfolio.js` loads, sorts and categorizes entries. Without an explicit `category`, it is inferred from `logos`.
+- `src/lib/portfolio.js` loads, sorts and categorizes entries. Without an explicit `category`, it is inferred from `logos`. Featured entries in the `Agents IA` category are listed first in `Portfolio.astro`.
 - Images live in `src/assets/images/images_portfolio/`. Entries reference them as `/images/portfolio/<file>`; only the filename is used to find the asset.
 
 ### Conventions

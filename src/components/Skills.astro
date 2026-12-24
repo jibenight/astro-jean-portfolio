@@ -15,23 +15,23 @@ const iconBasePath = '/icons-dev/';
 const yearsExperience = Math.max(0, new Date().getFullYear() - 2017);
 
 const softSkills = [
-  'Communication claire',
-  'Leadership',
-  'Résolution de problèmes',
-  'Empathie client',
-  'Gestion du temps',
+  'Cadrage du besoin',
   'Esprit critique',
+  'Relecture exigeante',
+  'Communication claire',
+  'Pédagogie',
+  'Sens du produit',
   'Autonomie',
   'Collaboration',
 ];
 
 const hardHighlights = [
-  'Architecture front-end',
-  'Design system maintenable',
-  'Performance web (Core Web Vitals)',
-  'Accessibilité niveau AA',
+  'Pilotage d’agents IA',
+  'Architecture logicielle',
+  'Refonte de code existant',
+  'Audit qualité',
   'Automatisation CI/CD',
-  'Optimisation SEO technique',
+  'Performance et accessibilité',
 ];
 
 const techSkills = [
@@ -47,31 +47,36 @@ const techSkills = [
 
 const aiTools = [
   {
+    name: 'Claude Code & Codex',
+    tag: 'Agents de code',
+    desc: 'plan, développement, tests et audit',
+  },
+  {
+    name: 'AGENTS.md',
+    tag: 'Règles de projet',
+    desc: 'le cadre écrit que les agents suivent',
+  },
+  {
+    name: 'MCP',
+    tag: 'Outils connectés',
+    desc: 'documentation, navigateur et services reliés aux agents',
+  },
+  {
+    name: 'Tests & CI',
+    tag: 'Garde-fous',
+    desc: 'des contrôles qui bloquent une mise en ligne',
+  },
+  {
     name: 'Claude, Gemini, ChatGPT',
-    tag: 'Prompt engineering',
+    tag: 'Modèles',
     desc: 'idéation & revue de specs',
-  },
-  {
-    name: 'Codex',
-    tag: 'Pair coding',
-    desc: 'accélération dev front',
-  },
-  {
-    name: 'Nano Banana pro',
-    tag: 'Moodboards',
-    desc: 'recherches visuelles rapides',
-  },
-  {
-    name: 'Make / n8n',
-    tag: 'Automation',
-    desc: 'pipelines et QA automatisés',
   },
 ];
 
 const metrics = [
   { value: `${yearsExperience}+`, label: "années d'expérience" },
   { value: '60+', label: 'projets livrés' },
-  { value: 'IA + automatisation', label: 'levier quotidien' },
+  { value: 'Agents IA', label: 'au quotidien' },
   { value: '4.6 / 5', label: 'satisfaction clients' },
 ];
 ---
@@ -81,23 +86,19 @@ const metrics = [
   <PanelHeading
     index="03"
     label="Compétences"
-    description="Des compétences techniques, produit et humaines renforcées par l’IA, sans dépendre d’une stack unique."
+    description="Savoir coder, cadrer un agent et contrôler ce qu’il produit : trois compétences pour un logiciel fiable."
   >
-    Des compétences solides,<br /><span class="accent"
-      >amplifiées par l’IA.</span
-    >
+    Faire travailler l’IA,<br /><span class="accent">c’est un métier.</span>
   </PanelHeading>
 
   <div class="skills-hero reveal">
     <div>
-      <p class="eyebrow">Développement web + IA + automatisation</p>
-      <h3>
-        Une expertise front-end amplifiée par l’IA, pas enfermée dans une stack.
-      </h3>
+      <p class="eyebrow">Logiciel + agents IA + qualité</p>
+      <h3>Savoir coder, pour savoir quoi confier à un agent.</h3>
       <p>
-        Intégration, perfs Core Web Vitals, accessibilité et automatisation :
-        l’IA m’aide à analyser, prototyper et QA plus vite, sans lâcher la
-        qualité ni la maintenabilité.
+        Je confie aux agents l’analyse, une grande part du code, les tests et la
+        documentation. Je garde le cadrage, la relecture et la décision de mise
+        en ligne.
       </p>
     </div>
     <div class="hero-icon" aria-hidden="true">
@@ -187,11 +188,10 @@ const metrics = [
     </article>
 
     <article class="card ai-card reveal">
-      <h3>IA & automatisation</h3>
+      <h3>Agents IA & outillage</h3>
       <p>
-        L’IA accompagne chaque phase : prototypage, développement, QA et
-        surveillance de production. Elle agit comme un multiplicateur
-        d’efficacité, pas un remplacement.
+        Les agents interviennent à chaque étape : plan, développement, tests et
+        audit. Ils élargissent ce que je peux faire, sans décider à ma place.
       </p>
       <ul class="ai-tools">
         {
@@ -212,10 +212,10 @@ const metrics = [
   <div class="cta-wrap reveal">
     <div class="cta-text">
       <p class="eyebrow">Prendre contact</p>
-      <h3>Prêt pour un audit express ou un kick-off ?</h3>
+      <h3>Un projet, ou une question sur les agents IA ?</h3>
       <p>
-        Partagez vos objectifs produit, j’arrive avec un plan d’action concret
-        (stack, UX, perfs, automatisations).
+        Expliquez-moi votre objectif en quelques lignes, je vous réponds sous 48
+        heures.
       </p>
     </div>
     <Button

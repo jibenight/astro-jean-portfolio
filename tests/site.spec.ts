@@ -9,15 +9,15 @@ test('navigue entre les panneaux et respecte l’historique', async ({
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: /Développeur augmenté par l’IA, de l’idée au produit/,
+      name: /Je développe des logiciels avec des agents IA/,
     }),
   ).toBeVisible();
   await expect(page).toHaveTitle(
-    'Jean Nguyen — Développeur web augmenté par l’IA',
+    'Jean Nguyen — Spécialiste du développement par IA',
   );
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /Développeur web augmenté par l’IA/,
+    /spécialiste du développement par IA/,
   );
   await expect(
     page.getByRole('button', { name: 'À propos de moi' }),
@@ -143,7 +143,14 @@ test('présente SenSaaS en tête du portfolio', async ({ page }) => {
   await page.goto('/#portfolio');
 
   const featured = page.locator('.featured-project');
-  await expect(featured).toHaveCount(3);
+  await expect(featured).toHaveCount(4);
+  // Les projets menés avec des agents IA précèdent les autres.
+  await expect(featured.locator('h4')).toHaveText([
+    'SenSaaS',
+    'Ce portfolio',
+    'get-password',
+    'Tuktuk World Tour',
+  ]);
   await expect(
     featured.first().getByRole('heading', { level: 4, name: 'SenSaaS' }),
   ).toBeVisible();
@@ -166,7 +173,7 @@ test('filtre le portfolio et conserve son accessibilité', async ({ page }) => {
   await expect(
     page.getByRole('heading', {
       level: 2,
-      name: /Des sites utiles, rapides et mémorables/,
+      name: /Des agents IA, au service de vrais produits/,
     }),
   ).toBeVisible();
 
@@ -220,8 +227,8 @@ test('harmonise les panneaux éditoriaux sans régression accessible', async ({
   await page.setViewportSize({ width: 390, height: 844 });
 
   const panels = [
-    { id: 'about', heading: /Du code clair, une approche humaine/ },
-    { id: 'skills', heading: /Des compétences solides, amplifiées par l’IA/ },
+    { id: 'about', heading: /Des agents IA, une décision humaine/ },
+    { id: 'skills', heading: /Faire travailler l’IA, c’est un métier/ },
     { id: 'contact', heading: /Parlons de votre prochain projet/ },
   ];
 

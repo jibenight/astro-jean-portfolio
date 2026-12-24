@@ -22,7 +22,7 @@ const portfolio = defineCollection({
     href: z.url(),
     logos: z.array(z.string()).default([]),
     category: z
-      .enum(['Custom build', 'WordPress', 'Ghost / Headless'])
+      .enum(['Agents IA', 'Custom build', 'WordPress', 'Ghost / Headless'])
       .optional(),
     featured: z.boolean().default(false),
     status: z.enum(['online', 'archived']).default('online'),

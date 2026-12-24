@@ -5,11 +5,19 @@ import { getPortfolioProjects } from '../lib/portfolio.js';
 
 const yearsExperience = Math.max(0, new Date().getFullYear() - 2017);
 const projects = await getPortfolioProjects();
-const selectedFeatured = projects.filter((project) => project.featured);
+const aiCategory = 'Agents IA';
+const isAiProject = (project: { category: string }) =>
+  project.category === aiCategory;
+const allFeatured = projects.filter((project) => project.featured);
+// Les projets menés avec des agents IA passent en premier.
+const selectedFeatured = [
+  ...allFeatured.filter(isAiProject),
+  ...allFeatured.filter((project) => !isAiProject(project)),
+];
 const featuredProjects = [
   ...selectedFeatured,
   ...projects.filter((project) => !project.featured),
-].slice(0, 3);
+].slice(0, 4);
 const featuredIds = new Set(featuredProjects.map((project) => project.id));
 const archiveProjects = projects.filter(
   (project) => !featuredIds.has(project.id),
@@ -48,12 +56,12 @@ const getProjectYear = (project: { date: string }) =>
     <header class="portfolio-intro">
       <p class="intro-kicker">Portfolio / 01</p>
       <div class="intro-grid">
-        <h2>Des sites utiles,<br /><span>rapides</span> et mémorables.</h2>
+        <h2>Des agents IA,<br />au service de <span>vrais produits.</span></h2>
         <div class="intro-copy">
           <p>
-            Je conçois des expériences web légères et maintenables, de la
-            stratégie à la mise en ligne. Chaque projet cherche le juste
-            équilibre entre identité, performance et simplicité d’usage.
+            Mes projets récents sont développés avec des agents IA : un logiciel
+            de gestion, et ce site dont le code est public. Les sites sur mesure
+            de mes années web complètent la liste.
           </p>
           <a href="#selected-work" class="intro-link">
             Découvrir les projets <span aria-hidden="true">↓</span>
@@ -71,8 +79,8 @@ const getProjectYear = (project: { date: string }) =>
           <dd>années d’expérience</dd>
         </div>
         <div>
-          <dt>3</dt>
-          <dd>écosystèmes maîtrisés</dd>
+          <dt>{projects.filter(isAiProject).length}</dt>
+          <dd>projets menés avec des agents IA</dd>
         </div>
       </dl>
     </header>
