@@ -429,6 +429,7 @@ const getProjectYear = (project: { date: string }) =>
     font-weight: 600;
     letter-spacing: var(--letter-spacing-tight);
     line-height: var(--line-height-tight);
+    overflow-wrap: break-word;
   }
 
   .intro-grid h2 span {
@@ -968,7 +969,7 @@ const getProjectYear = (project: { date: string }) =>
 
   @media (max-width: 900px) {
     .intro-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
 

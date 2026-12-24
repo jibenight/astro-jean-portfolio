@@ -49,6 +49,7 @@ const { index, label, description } = Astro.props;
     font-weight: 600;
     letter-spacing: var(--letter-spacing-tight);
     line-height: var(--line-height-tight);
+    overflow-wrap: break-word;
   }
 
   h2 :global(.accent) {
@@ -64,7 +65,7 @@ const { index, label, description } = Astro.props;
 
   @media (max-width: 820px) {
     .panel-heading-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);
     }
 
@@ -79,7 +80,7 @@ const { index, label, description } = Astro.props;
     }
 
     h2 {
-      font-size: clamp(3.1rem, 15vw, 5rem);
+      font-size: clamp(3rem, 15vw, 5rem);
     }
   }
 </style>
