@@ -134,8 +134,9 @@ Cloudflare et n’ont pas besoin d’être copiés dans GitHub.
 Une alternative consiste à connecter directement le dépôt aux Workers Builds
 de Cloudflare. Dans ce cas :
 
-- commande de build : `npm run build` ;
-- commande de déploiement : `npx wrangler deploy` ;
+- commande de build : `npm run validate` ;
+- commande de déploiement :
+  `npm run check:turnstile && npx wrangler deploy` ;
 - variable de build : `PUBLIC_TURNSTILE_SITE_KEY`.
 
 ## 8. Protéger Sveltia avec Cloudflare Access

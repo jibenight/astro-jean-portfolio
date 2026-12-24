@@ -5,9 +5,11 @@ Guidance for AI coding agents working in this repository. This is the single sou
 ## Production safety
 
 - **Never commit to `main`, push it, or deploy without Jean's explicit go-ahead.**
-- **Pushing does not deploy.** A push to `main` only runs CI. The site goes live when someone runs `npm run deploy:cloudflare`, which deploys the local working tree, including uncommitted changes. Check `git status` first.
+- **Treat every push to `main` as a production deployment.** The Worker is meant to be connected to this repository through Cloudflare Workers Builds (see "Deployment"), which publishes `main` without waiting for GitHub Actions.
+- `npm run deploy:cloudflare` deploys the local working tree, including uncommitted changes. Check `git status` first.
+- For manual deployments, always use `npm run deploy:cloudflare`, never `wrangler deploy` directly: it runs `check:turnstile`, which blocks the deployment if the build has no Turnstile site key (the contact form would then reject every message).
 - To check the Worker config without deploying, use `npm run check:cloudflare` (dry run).
-- Sveltia CMS (`/admin/`) commits to `main` when used in production. Fetch before assuming the local branch is up to date, and before deploying. CMS edits only go live at the next deployment.
+- Sveltia CMS (`/admin/`) commits to `main` when used in production. Fetch before assuming the local branch is up to date, and before deploying.
 
 ## Commands
 
@@ -79,9 +81,18 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 - Email addresses are obfuscated with `data-email-user` + `data-email-domain`, then rebuilt by a script in `Layout.astro`. Do not put them in plain text in the markup.
 - Use Astro's `<Image>` for content images, with `densities={[1.5, 2]}` where retina variants are needed.
 
-## Deployment workflows
+## Deployment
 
-The GitHub Actions deployments (`deploy-cloudflare.yml`, and `deploy.yml` for o2switch) are manual only. No Git repository is connected to the Worker in Cloudflare, so nothing deploys automatically.
+Workers Builds settings (Cloudflare dashboard > Workers > `astro-jean-portfolio` > Settings > Builds):
+
+- Production branch: `main`
+- Build command: `npm run validate`
+- Deploy command: `npm run check:turnstile && npx wrangler deploy`
+- Build variable: `PUBLIC_TURNSTILE_SITE_KEY`
+
+If a check fails, nothing is published and the current version stays online. The Playwright tests only run in GitHub Actions and do not block the deployment.
+
+The GitHub Actions deployments (`deploy-cloudflare.yml`, and `deploy.yml` for o2switch) are manual only.
 
 `account_id` in `wrangler.jsonc` pins the Cloudflare account that hosts the site. If Wrangler reports an authentication error, check the logged-in account with `npx wrangler whoami` rather than changing the ID.
 

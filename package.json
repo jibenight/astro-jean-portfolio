@@ -17,7 +17,8 @@
     "test:worker": "node --test tests/contact.test.js tests/worker.test.js",
     "test:e2e": "playwright test",
     "check:cloudflare": "wrangler deploy --dry-run",
-    "deploy:cloudflare": "npm run validate && wrangler deploy",
+    "check:turnstile": "node scripts/check-turnstile.js",
+    "deploy:cloudflare": "npm run validate && npm run check:turnstile && wrangler deploy",
     "validate": "npm run check && npm run lint && npm run format:check && npm run test:api && npm run test:worker && npm run build && npm run check:cloudflare"
   },
   "dependencies": {
