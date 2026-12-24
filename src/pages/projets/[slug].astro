@@ -108,13 +108,19 @@ const description =
           </section>
         )
       }
-      <section>
-        <p class="eyebrow">Stack</p>
-        <h2>Technologies utilisées</h2>
-        <ul class="tech-list">
-          {project.logos.map((logo) => <li>{logo}</li>)}
-        </ul>
-      </section>
+      {
+        project.logos.length > 0 && (
+          <section>
+            <p class="eyebrow">Stack</p>
+            <h2>Technologies utilisées</h2>
+            <ul class="tech-list">
+              {project.logos.map((logo) => (
+                <li>{logo}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
       {
         project.testimonial && (
           <blockquote>

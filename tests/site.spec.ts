@@ -139,6 +139,27 @@ test('rend une étude de cas et le sitemap', async ({ page, request }) => {
   await expect(sitemap.text()).resolves.toContain('/projets/get-password/');
 });
 
+test('présente SenSaaS en tête du portfolio', async ({ page }) => {
+  await page.goto('/#portfolio');
+
+  const featured = page.locator('.featured-project');
+  await expect(featured).toHaveCount(3);
+  await expect(
+    featured.first().getByRole('heading', { level: 4, name: 'SenSaaS' }),
+  ).toBeVisible();
+  await featured
+    .first()
+    .getByRole('link', { name: /Voir l’étude de cas/ })
+    .click();
+
+  await expect(page).toHaveURL(/\/projets\/sensaas\/$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'SenSaaS' }),
+  ).toBeVisible();
+  // Aucune technologie n'est renseignée : la section vide ne s'affiche pas.
+  await expect(page.locator('.tech-list')).toHaveCount(0);
+});
+
 test('filtre le portfolio et conserve son accessibilité', async ({ page }) => {
   await page.goto('/#portfolio');
 

@@ -9,7 +9,7 @@ const selectedFeatured = projects.filter((project) => project.featured);
 const featuredProjects = [
   ...selectedFeatured,
   ...projects.filter((project) => !project.featured),
-].slice(0, 2);
+].slice(0, 3);
 const featuredIds = new Set(featuredProjects.map((project) => project.id));
 const archiveProjects = projects.filter(
   (project) => !featuredIds.has(project.id),
@@ -160,10 +160,12 @@ const getProjectYear = (project: { date: string }) =>
                     <dt>Rôle</dt>
                     <dd>{project.role || project.creation}</dd>
                   </div>
-                  <div>
-                    <dt>Technologies</dt>
-                    <dd>{project.logos.map(getTechLabel).join(' · ')}</dd>
-                  </div>
+                  {project.logos.length > 0 && (
+                    <div>
+                      <dt>Technologies</dt>
+                      <dd>{project.logos.map(getTechLabel).join(' · ')}</dd>
+                    </div>
+                  )}
                 </dl>
 
                 <div class="project-actions">
