@@ -38,6 +38,48 @@ test('navigue entre les panneaux et respecte l’historique', async ({
   );
 });
 
+test('laisse le glissement des panneaux aller à son terme', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  // L'animation du bouton de fermeture finit avant celle du panneau et ne doit
+  // pas l'interrompre.
+  const stillSliding = await page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const panel = document.getElementById('about-wrapper')!;
+        panel.querySelector('.close')!.addEventListener('animationend', () => {
+          window.setTimeout(
+            () => resolve(panel.className.includes('slide-in')),
+            0,
+          );
+        });
+        document
+          .querySelector<HTMLElement>('.nav-item[data-target="about"]')!
+          .click();
+      }),
+  );
+  expect(stillSliding).toBe(true);
+  await expect(page.locator('#about-wrapper')).toHaveClass('panel active');
+
+  // Une fermeture en plein glissement ne doit pas laisser de panneau affiché.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#home-wrapper')).toHaveClass('panel active');
+  await page.evaluate(() => {
+    document
+      .querySelector<HTMLElement>('.nav-item[data-target="skills"]')!
+      .click();
+    window.setTimeout(
+      () =>
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+      150,
+    );
+  });
+  await expect(page.locator('#skills-wrapper')).toHaveClass('panel hidden');
+  await expect(page.locator('#home-wrapper')).toHaveClass('panel active');
+});
+
 test('affiche le menu hamburger sur mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

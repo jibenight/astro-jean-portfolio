@@ -75,19 +75,41 @@ import Contact from '../components/Contact.astro';
       });
     }
 
-    function afterAnimation(el, callback) {
-      if (!el || reducedMotion.matches) {
-        callback();
+    // Animation en cours de chaque panneau, pour pouvoir l'interrompre.
+    const runningAnimations = new Map();
+
+    function cancelAnimation(el) {
+      runningAnimations.get(el)?.();
+    }
+
+    function animatePanel(el, animClass, onDone) {
+      cancelAnimation(el);
+      if (reducedMotion.matches) {
+        onDone();
         return;
       }
-      let completed = false;
-      const done = () => {
-        if (completed) return;
-        completed = true;
-        callback();
+
+      const cleanUp = () => {
+        window.clearTimeout(timer);
+        el.removeEventListener('animationend', onAnimationEnd);
+        el.classList.remove(animClass);
+        runningAnimations.delete(el);
       };
-      el.addEventListener('animationend', done, { once: true });
-      window.setTimeout(done, 650);
+      const finish = () => {
+        cleanUp();
+        onDone();
+      };
+      // Les animations des éléments enfants remontent aussi jusqu'au panneau :
+      // seule la sienne marque la fin du glissement.
+      const onAnimationEnd = (event) => {
+        if (event.target === el) finish();
+      };
+
+      const timer = window.setTimeout(finish, 800);
+      el.addEventListener('animationend', onAnimationEnd);
+      runningAnimations.set(el, cleanUp);
+      void el.offsetWidth;
+      el.classList.add(animClass);
     }
 
     function directionFor(sectionId) {
@@ -103,6 +125,7 @@ import Contact from '../components/Contact.astro';
 
       if (activeSection && sections[activeSection]) {
         const previous = sections[activeSection];
+        cancelAnimation(previous);
         previous.className = 'panel hidden';
         setInteractive(previous, false);
         updateVideos(previous, false);
@@ -110,10 +133,18 @@ import Contact from '../components/Contact.astro';
 
       activeSection = sectionId;
       const direction = directionFor(sectionId);
-      slideIn(section, direction);
+      updateVideos(homeEl, false);
+      slideIn(section, direction, () => {
+        updateVideos(section, true);
+        if (!moveFocus) return;
+        const heading = section.querySelector('h2');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      });
       slideOut(headerEl, direction);
       slideOut(homeEl, direction);
-      updateVideos(section, true);
       document.title = `${sectionTitles[sectionId]} — Jean Nguyen`;
 
       document.querySelectorAll('[data-target]').forEach((item) => {
@@ -127,16 +158,6 @@ import Contact from '../components/Contact.astro';
       if (updateHistory) {
         history.pushState({ section: sectionId }, '', `#${sectionId}`);
       }
-
-      if (moveFocus) {
-        afterAnimation(section, () => {
-          const heading = section.querySelector('h2');
-          if (heading) {
-            heading.setAttribute('tabindex', '-1');
-            heading.focus({ preventScroll: true });
-          }
-        });
-      }
     }
 
     window.closeSection = function (sectionId, { updateHistory = true } = {}) {
@@ -146,11 +167,13 @@ import Contact from '../components/Contact.astro';
       const direction = isMobile
         ? 'down'
         : opposite[desktopDirections[sectionId]];
+      updateVideos(sections[sectionId], false);
       slideOut(sections[sectionId], direction);
       slideIn(headerEl, direction);
-      slideIn(homeEl, direction);
-      updateVideos(sections[sectionId], false);
-      updateVideos(homeEl, true);
+      slideIn(homeEl, direction, () => {
+        updateVideos(homeEl, true);
+        document.querySelector('.nav-item')?.focus();
+      });
       activeSection = null;
       document.title = 'Jean Nguyen — Développeur web augmenté par l’IA';
       document
@@ -159,26 +182,21 @@ import Contact from '../components/Contact.astro';
       if (updateHistory) {
         history.pushState({}, '', `${location.pathname}${location.search}`);
       }
-      afterAnimation(homeEl, () =>
-        document.querySelector('.nav-item')?.focus(),
-      );
     };
 
-    function slideIn(el, direction) {
+    function slideIn(el, direction, onDone) {
       if (!el) return;
       el.classList.remove('hidden');
       setInteractive(el, true);
-      void el.offsetWidth;
       const animClass = {
         down: 'slide-in-down',
         up: 'slide-in-up',
         left: 'slide-in-left',
         right: 'slide-in-right',
       }[direction];
-      el.classList.add(animClass);
-      afterAnimation(el, () => {
-        el.classList.remove(animClass);
+      animatePanel(el, animClass, () => {
         el.classList.add('active');
+        onDone?.();
       });
     }
 
@@ -192,9 +210,7 @@ import Contact from '../components/Contact.astro';
         left: 'slide-out-left',
         right: 'slide-out-right',
       }[direction];
-      el.classList.add(animClass);
-      afterAnimation(el, () => {
-        el.classList.remove(animClass);
+      animatePanel(el, animClass, () => {
         el.classList.add('hidden');
         setInteractive(el, false);
       });
@@ -236,6 +252,12 @@ import Contact from '../components/Contact.astro';
 </Layout>
 
 <style is:global>
+  /* Les panneaux glissent hors de l'écran : sans cela, la page deviendrait
+     défilable pendant les transitions. */
+  html {
+    overflow: hidden;
+  }
+
   #header-wrapper {
     z-index: 50;
     pointer-events: none;
