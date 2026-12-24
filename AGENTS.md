@@ -1,50 +1,92 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+Guidance for AI coding agents working in this repository. This is the single source of truth: `CLAUDE.md` only imports this file.
 
-## Development Commands
+## Production safety
+
+- **Never commit to `main`, push it, or deploy without Jean's explicit go-ahead.**
+- **Pushing does not deploy.** A push to `main` only runs CI. The site goes live when someone runs `npm run deploy:cloudflare`, which deploys the local working tree, including uncommitted changes. Check `git status` first.
+- To check the Worker config without deploying, use `npm run check:cloudflare` (dry run).
+- Sveltia CMS (`/admin/`) commits to `main` when used in production. Fetch before assuming the local branch is up to date, and before deploying. CMS edits only go live at the next deployment.
+
+## Commands
+
+Requires Node.js >= 22.12.
 
 ```bash
-npm run dev       # Astro dev server on http://localhost:4321
-npm run build     # Build static site to /dist
-npm run preview   # Preview production build
-npm run api       # Start Express API server on port 3001 (needs .env)
+npm run dev             # Astro dev server on http://localhost:4321
+npm run api             # Express contact API on port 3001 (needs .env)
+npm run dev:cloudflare  # Build, then run the Cloudflare Worker locally (needs .dev.vars)
+npm run build           # Build static site to /dist
+npm run preview         # Preview the build
+
+npm run validate        # check + lint + format:check + API/Worker tests + build + Cloudflare dry run
+npm run check           # Astro and TypeScript checks
+npm run lint            # ESLint
+npm run format          # Prettier (writes files)
+npm run test:api        # Express API tests
+npm run test:worker     # Worker and shared contact logic tests
+npm run test:e2e        # Playwright + axe (starts the dev server itself)
 ```
 
-Both servers need to run simultaneously during development: the Astro dev server for the frontend and the Express server for the contact form API.
+To test the contact form in development, run `npm run dev` and `npm run api` together.
+
+Before calling a change done, run `npm run validate`. Also run `npm run test:e2e` for changes to UI, navigation or copy: `tests/site.spec.ts` asserts on French text and accessibility. CI runs both on pull requests and on pushes to `main`.
 
 ## Architecture
 
-**Full-stack single-page portfolio** built with Astro 5 (SSG) + Express.js backend, entirely in vanilla CSS and JavaScript (no frameworks or CSS libraries).
+Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaScript (no UI framework or CSS library).
 
-### Frontend
+### Pages
 
-- **Single-page app with panel navigation**: `src/pages/index.astro` is the main entry point. Each section (Home, About, Portfolio, Skills, Contact) is a `.panel` div — only one is visible at a time, toggled via slide animations.
-- **Desktop navigation** uses 4 directional chevrons (top/right/bottom/left) with corresponding slide directions. Mobile uses a hamburger menu with uniform upward slides.
-- **Layout.astro** (`src/layouts/`) contains global styles, CSS custom properties (`--primary-color: #1da5fe`), and animation keyframes (slide-in/out from 4 directions, fade, float, pulse/glow).
-- **Responsive breakpoint**: 768px. Desktop and mobile have significantly different navigation and layout behavior.
-- **Scroll animations**: IntersectionObserver triggers `.visible` class for reveal-on-scroll effects.
-- **Global navigation function**: `window.closeSection(id)` handles panel transitions.
+- `src/pages/index.astro`: main page, with the panel navigation
+- `src/pages/projets/[slug].astro`: one static case-study page per portfolio entry
+- `src/pages/design-system.astro`: living reference for tokens and UI components
+- `src/pages/mentions-legales.astro`, `404.astro`, `sitemap.xml.ts`
 
-### Backend (`server.js`)
+### Panel navigation (`src/pages/index.astro`)
 
-- Express server with a single **POST `/api/contact`** endpoint that sends emails via Nodemailer/SMTP.
-- Serves the built `/dist` files in production with SPA fallback routing.
-- Supports Phusion Passenger for shared hosting deployment.
-- CORS configured via `CLIENT_ORIGIN` env var.
+- Home, About, Portfolio, Skills and Contact are `.panel` wrappers (`#about-wrapper`, etc.). Only one section shows at a time, with slide animations.
+- Any element with `data-target="<section>"` opens a section. `window.closeSection(id)` closes it.
+- The script also handles URL hashes and browser history, `inert`/`aria-hidden`, focus, the Escape key and `prefers-reduced-motion`. Preserve these when changing navigation.
+- Desktop slides in 4 directions; at 768px and below, a hamburger menu and vertical slides are used.
 
-### Content Collections
+### Styles
 
-Portfolio projects live in `src/content/portfolio/*.md` with a schema defined in `src/content/config.ts`. Each entry has: title, image, creation type, date (for sorting), href, logos (tech stack icons), and optional github link.
+- `src/styles/tokens.css`: design tokens (colors, spacing, typography). Use these rather than hardcoded values.
+- `src/styles/primitives.css`: shared `.ui-*` classes
+- `src/layouts/Layout.astro`: global styles, slide keyframes, SEO metadata, contact popup
+- `src/components/ui/`: reusable `Button`, `Badge` and `PanelHeading`
 
-### Key Patterns
+### Contact API: two backends
 
-- **Email obfuscation**: Contact info uses `data-email-user` + `data-email-domain` attributes, reconstructed via JS.
-- **Contact form API URL**: Dynamically set — production uses `/api/contact`, dev uses `http://localhost:3001/api/contact`.
-- **Portfolio filtering**: Category chips filter projects by tech (Custom build, WordPress, Ghost/Headless). Images loaded via Astro glob imports.
-- **Image optimization**: Uses Astro `<Image>` component with webp conversion, quality settings, lazy loading, and `densities={[1.5, 2]}` for retina.
-- **All UI text is in French**.
+Both expose `POST /api/contact` and share validation, email content and Turnstile verification through `src/lib/contact.js`. Keep their behavior in sync.
 
-## Environment Variables
+- **Cloudflare Worker** (`worker/index.js`, `wrangler.jsonc`): production. Serves `/dist`, redirects `www`, and sends email through Resend. Setup and rollback: `docs/deploiement-cloudflare.md`.
+- **Express** (`server.js`): local development and o2switch fallback (Phusion Passenger). Sends email through Nodemailer/SMTP.
 
-Copy `.env.example` to `.env`. Required for the contact form API: SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`), `FROM_EMAIL`, `TO_EMAIL`, `CLIENT_ORIGIN`, `API_PORT`.
+`src/components/Contact.astro` calls `/api/contact` in production builds and `http://localhost:3001/api/contact` in development.
+
+### Portfolio content
+
+- Entries live in `src/content/portfolio/*.md`; the schema is in `src/content.config.ts`. If it changes, update the CMS fields in `public/admin/config.yml` too.
+- `src/lib/portfolio.js` loads, sorts and categorizes entries. Without an explicit `category`, it is inferred from `logos`.
+- Images live in `src/assets/images/images_portfolio/`. Entries reference them as `/images/portfolio/<file>`; only the filename is used to find the asset.
+
+### Conventions
+
+- **All UI text is in French.**
+- Email addresses are obfuscated with `data-email-user` + `data-email-domain`, then rebuilt by a script in `Layout.astro`. Do not put them in plain text in the markup.
+- Use Astro's `<Image>` for content images, with `densities={[1.5, 2]}` where retina variants are needed.
+
+## Deployment workflows
+
+The GitHub Actions deployments (`deploy-cloudflare.yml`, and `deploy.yml` for o2switch) are manual only. No Git repository is connected to the Worker in Cloudflare, so nothing deploys automatically.
+
+`account_id` in `wrangler.jsonc` pins the Cloudflare account that hosts the site. If Wrangler reports an authentication error, check the logged-in account with `npx wrangler whoami` rather than changing the ID.
+
+## Environment variables
+
+- `.env` (from `.env.example`): SMTP, CORS and port settings for Express, plus `PUBLIC_TURNSTILE_SITE_KEY`, which is read at build time
+- `.dev.vars` (from `.dev.vars.example`): local Worker secrets (`RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`)
+- Production Worker secrets are stored in Cloudflare. Never commit secrets.

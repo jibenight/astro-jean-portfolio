@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "astro-jean-portfolio",
+  "account_id": "5eeb2b088faa1ca52061b440ca8f8e80",
   "main": "./worker/index.js",
   "compatibility_date": "2026-07-14",
   "workers_dev": true,
