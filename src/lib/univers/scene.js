@@ -374,7 +374,7 @@ export function startUnivers({
   });
 
   // ---------- Personnage et robots
-  const hero = createCharacter(kit);
+  const hero = createCharacter(kit, { outfit: 'col' });
   scene.add(hero.root);
 
   // « lead » : avance (ou retard) du robot sur le personnage, en distance.
