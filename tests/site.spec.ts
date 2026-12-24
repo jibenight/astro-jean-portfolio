@@ -451,16 +451,64 @@ test('propose une version immersive sans alourdir le site', async ({
     /noindex/,
   );
 
-  // En fin de parcours, la carte « À propos » renvoie vers le site.
+  // Le parcours passe par quatre étapes ; chacune renvoie vers sa rubrique.
+  // Sans 3D, les quatre cartes sont affichées l’une sous l’autre.
+  const immersive = (await univers.getAttribute('data-webgl')) === 'on';
+  const stages = [
+    {
+      key: 'about',
+      step: 'À propos',
+      link: 'Lire mon parcours',
+      href: '/#about',
+    },
+    {
+      key: 'portfolio',
+      step: 'Portfolio',
+      link: 'Voir tous les projets',
+      href: '/#portfolio',
+    },
+    {
+      key: 'skills',
+      step: 'Compétences',
+      link: 'Voir mes compétences',
+      href: '/#skills',
+    },
+    {
+      key: 'contact',
+      step: 'Contact',
+      link: 'Présenter mon projet',
+      href: '/#contact',
+    },
+  ];
+
+  for (const stage of stages) {
+    if (immersive) {
+      // Au clavier : en développement, la barre d’outils d’Astro recouvre
+      // les pastilles et intercepte le clic.
+      await page.getByRole('button', { name: stage.step, exact: true }).focus();
+      await page.keyboard.press('Enter');
+      await expect(univers).toHaveAttribute('data-stage', stage.key);
+    }
+    const link = page.getByRole('link', { name: stage.link });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', stage.href);
+
+    // L’étape « Portfolio » cite les projets à la une.
+    if (stage.key === 'portfolio') {
+      await expect(page.getByRole('link', { name: 'SenSaaS' })).toHaveAttribute(
+        'href',
+        '/projets/sensaas/',
+      );
+    }
+  }
+
+  // Le bas de la page correspond à la dernière étape.
   await page.evaluate(() =>
     window.scrollTo(0, document.documentElement.scrollHeight),
   );
-  if ((await univers.getAttribute('data-webgl')) === 'on') {
-    await expect(univers).toHaveAttribute('data-stage', 'arrive');
+  if (immersive) {
+    await expect(univers).toHaveAttribute('data-stage', 'contact');
   }
-  await expect(
-    page.getByRole('link', { name: 'Lire mon parcours' }),
-  ).toHaveAttribute('href', '/#about');
 });
 
 test('ne présente aucune violation d’accessibilité grave', async ({ page }) => {

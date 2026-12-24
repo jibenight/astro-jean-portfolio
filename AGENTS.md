@@ -67,7 +67,7 @@ Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaSc
 - `src/pages/index.astro`: main page, with the panel navigation
 - `src/pages/projets/[slug].astro`: one static case-study page per portfolio entry
 - `src/pages/design-system.astro`: living reference for tokens and UI components
-- `src/pages/univers.astro`: prototype of an immersive 3D version (Three.js scene in `src/lib/univers/scene.js`). It is `noindex`, absent from the sitemap and not linked from the site yet. Three.js must stay out of every other page: a test checks it.
+- `src/pages/univers.astro`: prototype of an immersive 3D version: a scroll-driven path through four stages, one per section (Three.js scene in `src/lib/univers/`, entry point `scene.js`). It is `noindex`, absent from the sitemap and not linked from the site yet. Three.js must stay out of every other page: a test checks it.
 - `src/pages/mentions-legales.astro`, `404.astro`, `sitemap.xml.ts`
 
 ### Panel navigation (`src/pages/index.astro`)

@@ -1,14 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
 import Button from '../components/ui/Button.astro';
 
-// Prototype de la version immersive : une seule étape (« À propos »).
-// La scène 3D n’est chargée que sur cette page.
-const steps = [
-  { label: 'À propos', state: 'current' },
-  { label: 'Portfolio', state: 'soon' },
-  { label: 'Compétences', state: 'soon' },
-  { label: 'Contact', state: 'soon' },
+// Prototype de la version immersive : un parcours en quatre étapes, une par
+// rubrique du site. La scène 3D n’est chargée que sur cette page.
+const stops = [
+  { key: 'about', label: 'À propos' },
+  { key: 'portfolio', label: 'Portfolio' },
+  { key: 'skills', label: 'Compétences' },
+  { key: 'contact', label: 'Contact' },
 ];
 
 const labels = {
@@ -16,15 +17,31 @@ const labels = {
   build: 'Construire',
   check: 'Contrôler',
   about: 'À propos',
-  portfolio: 'Portfolio · à venir',
-  skills: 'Compétences · à venir',
-  contact: 'Contact · à venir',
+  portfolio: 'Portfolio',
+  skills: 'Compétences',
+  contact: 'Contact',
 };
+
+// Projets cités à l’étape « Portfolio » : les titres viennent du contenu.
+const entries = await getCollection('portfolio');
+const projects = ['sensaas', 'ce-portfolio', 'get-password']
+  .map((id) => entries.find((entry) => entry.id === id))
+  .filter((entry) => entry !== undefined);
+
+const skills = [
+  'Claude Code & Codex',
+  'AGENTS.md',
+  'MCP',
+  'Tests & CI',
+  'Astro',
+  'React',
+  'Node.js',
+];
 ---
 
 <Layout
   title="Version immersive (prototype) — Jean Nguyen"
-  description="Prototype : un parcours en 3D où Jean Nguyen dirige des agents IA qui tracent, construisent et contrôlent le chemin."
+  description="Prototype : un parcours en 3D où Jean Nguyen dirige des agents IA qui tracent, construisent et contrôlent le chemin, d’une rubrique à l’autre."
   noindex
 >
   <main
@@ -54,7 +71,11 @@ const labels = {
       </p>
     </section>
 
-    <section class="univers-card" aria-labelledby="univers-about">
+    <section
+      class="univers-card"
+      data-card="about"
+      aria-labelledby="univers-about"
+    >
       <p class="univers-kicker">Étape 1 sur 4 · À propos</p>
       <h2 id="univers-about">
         Des agents IA, une décision <em>humaine.</em>
@@ -67,45 +88,148 @@ const labels = {
         <Button href="/#about">Lire mon parcours</Button>
         <Button href="/#contact" variant="inverse">Me contacter</Button>
       </div>
-      <p class="univers-note">
-        Portfolio, Compétences et Contact arrivent dans la suite du parcours.
-      </p>
+    </section>
+
+    <section
+      class="univers-card"
+      data-card="portfolio"
+      aria-labelledby="univers-portfolio"
+    >
+      <p class="univers-kicker">Étape 2 sur 4 · Portfolio</p>
+      <h2 id="univers-portfolio">
+        Des agents IA, au service de <em>vrais produits.</em>
+      </h2>
+      <ul class="univers-chips" role="list" aria-label="Projets à la une">
+        {
+          projects.map((project) => (
+            <li>
+              <a href={`/projets/${project.id}/`}>{project.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="univers-actions">
+        <Button href="/#portfolio">Voir tous les projets</Button>
+      </div>
+    </section>
+
+    <section
+      class="univers-card"
+      data-card="skills"
+      aria-labelledby="univers-skills"
+    >
+      <p class="univers-kicker">Étape 3 sur 4 · Compétences</p>
+      <h2 id="univers-skills">
+        Savoir coder, pour savoir quoi <em>confier à un agent.</em>
+      </h2>
+      <ul class="univers-chips" role="list" aria-label="Outils et technologies">
+        {skills.map((skill) => <li>{skill}</li>)}
+      </ul>
+      <div class="univers-actions">
+        <Button href="/#skills">Voir mes compétences</Button>
+      </div>
+    </section>
+
+    <section
+      class="univers-card"
+      data-card="contact"
+      aria-labelledby="univers-contact"
+    >
+      <p class="univers-kicker">Étape 4 sur 4 · Contact</p>
+      <h2 id="univers-contact">
+        Un projet, ou une question sur <em>les agents IA ?</em>
+      </h2>
+      <p>Discutons logiciel, produit et agents IA.</p>
+      <div class="univers-actions">
+        <Button href="/#contact">Présenter mon projet</Button>
+        <Button href="/CV-Jean-Nguyen.pdf" variant="inverse" download>
+          Télécharger mon CV
+        </Button>
+      </div>
     </section>
 
     <ol class="univers-steps" aria-label="Étapes du parcours">
       {
-        steps.map((step) => (
-          <li
-            class:list={{ 'is-current': step.state === 'current' }}
-            aria-current={step.state === 'current' ? 'step' : undefined}
-          >
-            {step.label}
+        stops.map((stop) => (
+          <li>
+            <button type="button" data-step-target={stop.key}>
+              {stop.label}
+            </button>
           </li>
         ))
       }
     </ol>
 
     <p class="univers-fallback">
-      La scène 3D ne peut pas s’afficher sur cet appareil.
+      La scène 3D ne peut pas s’afficher sur cet appareil.{' '}
       <a href="/">Voir la version classique du site</a>
     </p>
   </main>
 </Layout>
 
 <script>
-  import { startUnivers } from '../lib/univers/scene.js';
+  import { progressForStop, startUnivers } from '../lib/univers/scene.js';
 
   const root = document.getElementById('univers');
   const canvas = root?.querySelector('.univers-canvas');
   const labelsRoot = root?.querySelector('.univers-labels');
 
   if (root && canvas && labelsRoot) {
-    startUnivers({
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const pills = [...root.querySelectorAll<HTMLElement>('[data-step-target]')];
+
+    const univers = startUnivers({
       root,
       canvas,
       labelsRoot,
       labels: JSON.parse(root.dataset.labels || '{}'),
+      // La carte de l’étape atteinte s’affiche, les autres se retirent.
+      onStage(stage: string) {
+        cards.forEach((card) => {
+          card.classList.toggle('is-active', card.dataset.card === stage);
+        });
+      },
+      // La pastille de l’étape vers laquelle on marche est mise en avant.
+      onStep(step: string) {
+        const current = pills.findIndex(
+          (pill) => pill.dataset.stepTarget === step,
+        );
+        pills.forEach((pill, index) => {
+          pill.classList.toggle('is-current', index === current);
+          pill.classList.toggle('is-done', index < current);
+          if (index === current) pill.setAttribute('aria-current', 'step');
+          else pill.removeAttribute('aria-current');
+        });
+      },
     });
+
+    // Une pastille mène directement à son étape, avec un court fondu.
+    if (univers) {
+      const still = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+
+      pills.forEach((pill, index) => {
+        pill.addEventListener('click', () => {
+          const jump = () => {
+            const max =
+              document.documentElement.scrollHeight - window.innerHeight;
+            window.scrollTo({
+              top: progressForStop(index) * max,
+              behavior: 'instant',
+            });
+          };
+
+          if (still) {
+            jump();
+            return;
+          }
+          root.classList.add('is-jumping');
+          window.setTimeout(jump, 170);
+          window.setTimeout(() => root.classList.remove('is-jumping'), 420);
+        });
+      });
+    }
   }
 </script>
 
@@ -114,7 +238,7 @@ const labels = {
      avancer le personnage. */
   .univers {
     position: relative;
-    height: 520vh;
+    height: 1400vh;
     color: var(--color-text-inverse);
     background: linear-gradient(
       180deg,
@@ -142,6 +266,17 @@ const labels = {
   .univers-labels {
     overflow: hidden;
     pointer-events: none;
+  }
+
+  /* Saut d’une étape à l’autre : la scène s’efface le temps de se replacer. */
+  .univers-canvas,
+  .univers-labels {
+    transition: opacity 160ms var(--ease-standard);
+  }
+
+  .univers.is-jumping .univers-canvas,
+  .univers.is-jumping .univers-labels {
+    opacity: 0;
   }
 
   /* Étiquettes accrochées aux objets de la scène. */
@@ -184,16 +319,10 @@ const labels = {
     transform-origin: center;
   }
 
-  .univers :global(.univers-tag.is-island) {
-    border-color: rgba(255, 255, 255, 0.5);
+  .univers :global(.univers-tag.is-place) {
     color: var(--color-neutral-0);
-    background: rgba(7, 17, 31, 0.55);
-    box-shadow: none;
-  }
-
-  /* À l’arrivée, les étapes à venir s’effacent derrière la carte. */
-  .univers[data-stage='arrive'] :global(.univers-tag.is-island) {
-    opacity: 0;
+    font-size: 0.9rem;
+    background: var(--color-brand-600);
   }
 
   .univers-top {
@@ -289,15 +418,13 @@ const labels = {
     }
   }
 
-  .univers[data-stage='walk'] .univers-intro,
-  .univers[data-stage='arrive'] .univers-intro {
+  .univers:not([data-stage='intro']) .univers-intro {
     opacity: 0;
     translate: 0 -1.5rem;
     pointer-events: none;
   }
 
-  /* Carte d’arrivée : visible à la dernière étape, ou dès qu’un de ses
-     liens reçoit le focus au clavier. */
+  /* Une carte par étape : seule celle de l’étape atteinte est affichée. */
   .univers-card {
     bottom: clamp(4.5rem, 10vh, 7rem);
     left: clamp(1rem, 6vw, 5rem);
@@ -313,14 +440,20 @@ const labels = {
     backdrop-filter: var(--glass-blur);
     opacity: 0;
     translate: 0 2rem;
+    visibility: hidden;
     pointer-events: none;
+    transition:
+      opacity var(--duration-liquid) var(--ease-standard),
+      translate var(--duration-liquid-slow) var(--ease-liquid-soft),
+      visibility 0s linear var(--duration-liquid);
   }
 
-  .univers[data-stage='arrive'] .univers-card,
-  .univers-card:focus-within {
+  .univers-card.is-active {
     opacity: 1;
     translate: 0 0;
+    visibility: visible;
     pointer-events: auto;
+    transition-delay: 0s;
   }
 
   .univers-card h2 {
@@ -349,9 +482,50 @@ const labels = {
     margin-top: var(--space-5);
   }
 
-  .univers-card .univers-note {
-    color: var(--color-neutral-300);
+  .univers-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .univers-chips li {
+    display: flex;
+  }
+
+  .univers-chips li:not(:has(a)),
+  .univers-chips a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: var(--radius-pill);
+    color: var(--color-neutral-0);
     font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .univers-chips a {
+    min-height: 2.75rem;
+    border-color: var(--color-brand-300);
+    text-decoration: none;
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      translate var(--duration-base) var(--ease-liquid);
+  }
+
+  .univers-chips a::after {
+    margin-left: 0.4rem;
+    content: '→';
+  }
+
+  .univers-chips a:hover,
+  .univers-chips a:focus-visible {
+    background: var(--color-brand-600);
+    translate: 0 -2px;
   }
 
   .univers-steps {
@@ -366,19 +540,44 @@ const labels = {
     list-style: none;
   }
 
-  .univers-steps li {
-    padding: 0.35rem 0.8rem;
+  .univers-steps button {
+    position: relative;
+    padding: 0.4rem 0.85rem;
     border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: var(--radius-pill);
     color: var(--color-neutral-0);
+    font: inherit;
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     background: rgba(7, 17, 31, 0.5);
-    opacity: 0.72;
+    opacity: 0.8;
+    cursor: pointer;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      scale var(--duration-base) var(--ease-liquid);
   }
 
-  /* La première pastille se remplit à mesure que le personnage avance. */
-  .univers-steps li.is-current {
+  /* Agrandit la zone tactile sans grossir la pastille. */
+  .univers-steps button::after {
+    position: absolute;
+    inset: -0.6rem -0.2rem;
+    content: '';
+  }
+
+  .univers-steps button:hover,
+  .univers-steps button:focus-visible {
+    opacity: 1;
+    scale: 1.06;
+  }
+
+  .univers-steps button.is-done {
+    border-color: var(--color-brand-300);
+    background: var(--color-brand-600);
+    opacity: 1;
+  }
+
+  /* La pastille de l’étape en cours se remplit à mesure qu’on avance. */
+  .univers-steps button.is-current {
     border-color: var(--color-brand-300);
     background: linear-gradient(
       90deg,
@@ -402,7 +601,38 @@ const labels = {
     text-decoration: underline;
   }
 
+  /* Sans 3D, le parcours devient une simple page : l’introduction puis les
+     quatre cartes, l’une sous l’autre. */
+  .univers[data-webgl='off'] {
+    display: grid;
+    gap: var(--space-6);
+    justify-items: center;
+    height: auto;
+    min-height: 100vh;
+    padding: 6rem var(--space-4) var(--space-8);
+  }
+
+  .univers[data-webgl='off'] .univers-canvas,
+  .univers[data-webgl='off'] .univers-labels,
+  .univers[data-webgl='off'] .univers-steps,
+  .univers[data-webgl='off'] .univers-hint,
+  .univers[data-webgl='off'] .univers-intro::before {
+    display: none;
+  }
+
+  .univers[data-webgl='off'] .univers-intro,
+  .univers[data-webgl='off'] .univers-card {
+    position: static;
+    width: min(34rem, 100%);
+    max-width: none;
+    opacity: 1;
+    translate: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
   .univers[data-webgl='off'] .univers-fallback {
+    position: static;
     display: block;
   }
 
@@ -428,8 +658,8 @@ const labels = {
       gap: var(--space-1);
     }
 
-    .univers-steps li {
-      padding: 0.3rem 0.55rem;
+    .univers-steps button {
+      padding: 0.4rem 0.6rem;
       font-size: 0.68rem;
     }
 
@@ -437,13 +667,17 @@ const labels = {
       font-size: 0.7rem;
     }
 
-    /* Sur téléphone, le titre occupe le haut de l’écran. */
-    .univers[data-stage='intro'] :global(.univers-tag.is-island) {
-      opacity: 0;
+    .univers-card .univers-kicker {
+      letter-spacing: 0.08rem;
     }
 
-    .univers-card .univers-note {
-      display: none;
+    .univers-chips {
+      margin-top: var(--space-3);
+    }
+
+    .univers-chips li:not(:has(a)) {
+      padding: 0.3rem 0.7rem;
+      font-size: var(--font-size-xs);
     }
   }
 

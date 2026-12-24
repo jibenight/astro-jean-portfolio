@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { COLORS } from './materials.js';
 
 // Bruit déterministe : le même décor à chaque visite.
-function createRandom(seed) {
+export function createRandom(seed) {
   let value = seed;
   return () => {
     value = (value * 9301 + 49297) % 233280;
@@ -360,30 +360,58 @@ export function createBoard(kit) {
 // Arche lumineuse : on entre dans une étape.
 export function createArch(kit) {
   const root = new THREE.Group();
+  const pillar = 1.3;
   const arch = kit.mesh(
     new THREE.TorusGeometry(1.25, 0.11, 12, 40, Math.PI),
     kit.toon(COLORS.white),
   );
+  arch.position.y = pillar;
   const strip = new THREE.Mesh(
     new THREE.TorusGeometry(1.25, 0.045, 8, 40, Math.PI),
     kit.glow(COLORS.brandLight),
   );
-  strip.position.z = 0.09;
+  strip.position.set(0, pillar, 0.09);
   const light = kit.halo(COLORS.brand, 4.2, 0.12);
-  light.position.y = 0.8;
+  light.position.y = pillar + 0.8;
   root.add(arch, strip, light);
   for (const x of [-1.25, 1.25]) {
+    const post = kit.mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, pillar, 12),
+      kit.toon(COLORS.white),
+    );
+    post.position.set(x, pillar / 2, 0);
     const foot = kit.mesh(
       new THREE.CylinderGeometry(0.19, 0.24, 0.2, 14),
       kit.toon(COLORS.brand),
     );
     foot.position.set(x, 0.1, 0);
-    root.add(foot);
+    root.add(post, foot);
   }
   return root;
 }
 
-// Repères des étapes à venir, lisibles de loin.
+// Socle lumineux sous le repère d’une étape.
+export function createPedestal(kit) {
+  const root = new THREE.Group();
+  const base = kit.mesh(
+    new THREE.CylinderGeometry(0.95, 1.08, 0.22, 28),
+    kit.toon(COLORS.white),
+    { receive: true },
+  );
+  base.position.y = 0.11;
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.8, 0.04, 8, 36),
+    kit.glow(COLORS.brandLight),
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.235;
+  const light = kit.halo(COLORS.brand, 3.2, 0.3);
+  light.position.y = 0.6;
+  root.add(base, ring, light);
+  return root;
+}
+
+// Repères des étapes, lisibles de loin.
 export function createLandmark(kit, key) {
   const { toon, mesh } = kit;
   const root = new THREE.Group();
@@ -475,13 +503,13 @@ export function createCloud(kit, scale) {
 }
 
 // Lucioles : des points lumineux qui flottent autour du chemin.
-export function createFireflies(kit, count = 150) {
+export function createFireflies(kit, count = 150, depth = 36) {
   const random = createRandom(23);
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i += 1) {
-    positions[i * 3] = -15 + random() * 30;
-    positions[i * 3 + 1] = -2 + random() * 9;
-    positions[i * 3 + 2] = -36 + random() * 42;
+    positions[i * 3] = -16 + random() * 34;
+    positions[i * 3 + 1] = -2 + random() * (9 + depth * 0.05);
+    positions[i * 3 + 2] = -depth + random() * (depth + 6);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -573,6 +601,7 @@ export function createTiles(kit, curve, count, startU, endU) {
 
     anchor.add(solid, ghost, check, flash);
     tiles.push({
+      u,
       anchor,
       solid,
       ghost,

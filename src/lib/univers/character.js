@@ -176,9 +176,11 @@ export function createCharacter(kit) {
   return { root, body, head, eyes, brows, arms, legs, smile };
 }
 
-// Applique la pose de l’instant : marche, geste de direction, salut.
+// Applique la pose de l’instant : marche, geste de direction, salut ou
+// présentation.
 export function poseCharacter(hero, pose) {
-  const { phase, walk, directing, arrival, time, reducedMotion } = pose;
+  const { phase, walk, directing, arrival, gesture, time, reducedMotion } =
+    pose;
   const still = 1 - walk;
   const breathe = reducedMotion ? 0 : Math.sin(time * 1.8) * 0.03;
   const wave = reducedMotion ? 0 : Math.sin(time * 8);
@@ -205,15 +207,19 @@ export function poseCharacter(hero, pose) {
   const right = hero.arms[1];
   const rightSwing = Math.sin(phase + Math.PI);
   const point = directing * still * (1 - arrival);
-  const hello = arrival * still;
+  // À l’arrêt sur une étape : il salue, ou il présente le repère du bras.
+  const settled = arrival * still;
+  const hello = gesture === 'present' ? 0 : settled;
+  const present = gesture === 'present' ? settled : 0;
   right.shoulder.rotation.x = rightSwing * 0.58 * walk - 1.42 * point;
-  right.shoulder.rotation.z = 0.13 + breathe + 2.15 * hello;
+  right.shoulder.rotation.z = 0.13 + breathe + 2.15 * hello + 1.25 * present;
   right.elbow.rotation.x =
     -(0.14 + Math.max(0, -rightSwing) * 0.55 * walk) * (1 - point);
-  right.elbow.rotation.z = (0.55 + wave * 0.42) * hello;
+  right.elbow.rotation.z = (0.55 + wave * 0.42) * hello + 0.18 * present;
 
   // La caméra est sur sa droite : il tourne un peu la tête vers elle.
-  hero.head.rotation.y = -0.4 * (1 - arrival) * (1 - 0.5 * point);
+  hero.head.rotation.y =
+    -0.4 * (1 - arrival) * (1 - 0.5 * point) + 0.3 * present;
   hero.head.rotation.x = -0.06 * walk + (reducedMotion ? 0 : breathe * 0.6);
   hero.head.rotation.z = wave * 0.05 * hello;
 
@@ -223,6 +229,6 @@ export function poseCharacter(hero, pose) {
     eye.scale.y = blink;
   });
   hero.brows.forEach((brow) => {
-    brow.position.y = 0.145 + 0.022 * hello + 0.01 * point;
+    brow.position.y = 0.145 + 0.022 * settled + 0.01 * point;
   });
 }
