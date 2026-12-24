@@ -74,6 +74,7 @@ Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaSc
 
 - Home, About, Portfolio, Skills and Contact are `.panel` wrappers (`#about-wrapper`, etc.). Only one section shows at a time, with slide animations.
 - Any element with `data-target="<section>"` opens a section. `window.closeSection(id)` closes it.
+- A visitor who comes from a card of `/univers/` returns there when closing a section: the 3D page stores the stage it left in `sessionStorage` (`univers-retour`), and `closeSection` replaces the page with `/univers/#<stage>`, which opens that stage and then drops the anchor. The note is dropped as soon as the classic home is shown.
 - The script also handles URL hashes and browser history, `inert`/`aria-hidden`, focus, the Escape key and `prefers-reduced-motion`. Preserve these when changing navigation.
 - Desktop slides in 4 directions. On phones, a hamburger menu and vertical slides are used. "Phone" means `(max-width: 768px), (max-height: 520px)` (portrait or landscape): keep this query identical in `Header.astro`, `Home.astro` and `isSmallScreen()` in `index.astro`.
 - On phones the home panel scrolls when its content is taller than the visible area. Check changes to the hero at 390×664 (an iPhone with the browser bars showing), not only at 390×844.
@@ -121,6 +122,7 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 - **Phone height.** An iPhone shows about 664 px of height with the browser bars, not 844. Content that only fits at 844 is cut off on a real phone.
 - **Phone inputs.** Form fields need a 16 px font on phones, otherwise iOS zooms in on focus. The Turnstile widget is at least 300 px wide.
 - **Playwright reuses a dev server** already listening on port 4321. If one is running, the tests run against it and against the current working tree.
+- **Headless Chromium and page transitions.** After a cross-document view transition (`liquid.css`), headless Chromium stops producing frames, so a Playwright `click()` waits forever. A test that clicks after navigating between pages emulates `reducedMotion: 'reduce'`.
 - **Tests assert French copy.** Changing a visible text usually means updating `tests/site.spec.ts`.
 
 ## Deployment

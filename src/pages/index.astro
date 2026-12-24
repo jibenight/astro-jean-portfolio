@@ -60,6 +60,33 @@ import Contact from '../components/Contact.astro';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let activeSection = null;
 
+    /* Visiteur venu de la version immersive (/univers/) : elle a noté l'étape
+       qu'il a quittée. Fermer une rubrique l'y ramène, au lieu d'afficher
+       l'accueil classique. La note est oubliée dès qu'il voit cet accueil. */
+    const immersiveKey = 'univers-retour';
+
+    function forgetImmersiveReturn() {
+      try {
+        sessionStorage.removeItem(immersiveKey);
+      } catch {
+        /* Stockage indisponible : rien à oublier. */
+      }
+    }
+
+    function returnToImmersive() {
+      let stage = null;
+      try {
+        stage = sessionStorage.getItem(immersiveKey);
+      } catch {
+        return false;
+      }
+      if (!stage || !sections[stage]) return false;
+      forgetImmersiveReturn();
+      // La rubrique quitte l'historique : « Précédent » ne la rouvre pas.
+      location.replace(`/univers/#${stage}`);
+      return true;
+    }
+
     function setInteractive(el, enabled) {
       if (!el) return;
       el.setAttribute('aria-hidden', String(!enabled));
@@ -170,6 +197,7 @@ import Contact from '../components/Contact.astro';
 
     window.closeSection = function (sectionId, { updateHistory = true } = {}) {
       if (!sections[sectionId]) return;
+      if (updateHistory && returnToImmersive()) return;
       const isMobile = isSmallScreen();
       const opposite = { down: 'up', up: 'down', left: 'right', right: 'left' };
       const direction = isMobile
@@ -250,8 +278,12 @@ import Contact from '../components/Contact.astro';
               once: true,
             });
         }
-      } else if (activeSection) {
-        window.closeSection(activeSection, { updateHistory: false });
+      } else {
+        // L'accueil classique est affiché : plus de retour vers la 3D.
+        forgetImmersiveReturn();
+        if (activeSection) {
+          window.closeSection(activeSection, { updateHistory: false });
+        }
       }
     }
 

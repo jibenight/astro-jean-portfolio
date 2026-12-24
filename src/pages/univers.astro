@@ -176,6 +176,22 @@ const skills = [
     const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
     const pills = [...root.querySelectorAll<HTMLElement>('[data-step-target]')];
 
+    // Une adresse comme /univers/#skills ouvre directement cette étape. C’est
+    // aussi par là que le site classique ramène le visiteur d’où il vient.
+    const startIndex = pills.findIndex(
+      (pill) => pill.dataset.stepTarget === location.hash.slice(1),
+    );
+    if (startIndex >= 0) {
+      // L’ancre a servi : sans elle, un rechargement ou « Précédent » rend au
+      // visiteur l’endroit où il s’était arrêté, pas cette étape.
+      history.replaceState(null, '', location.pathname + location.search);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({
+        top: progressForStop(startIndex) * max,
+        behavior: 'instant',
+      });
+    }
+
     const univers = startUnivers({
       root,
       canvas,
@@ -199,6 +215,32 @@ const skills = [
           else pill.removeAttribute('aria-current');
         });
       },
+    });
+
+    // Sans 3D, les cartes sont l’une sous l’autre : on montre celle demandée.
+    if (!univers && startIndex >= 0) cards[startIndex]?.scrollIntoView();
+
+    // Un lien d’une carte mène au site classique. On note l’étape quittée
+    // pour qu’il y ramène le visiteur quand celui-ci ferme la rubrique. La
+    // note est effacée à chaque arrivée ou retour sur cette page.
+    const returnKey = 'univers-retour';
+    const remember = (stage: string | null) => {
+      try {
+        if (stage) sessionStorage.setItem(returnKey, stage);
+        else sessionStorage.removeItem(returnKey);
+      } catch {
+        // Stockage indisponible : le site classique gardera son accueil.
+      }
+    };
+    window.addEventListener('pageshow', () => remember(null));
+    cards.forEach((card) => {
+      card
+        .querySelectorAll<HTMLAnchorElement>('a[href]:not([download])')
+        .forEach((link) => {
+          link.addEventListener('click', () =>
+            remember(card.dataset.card ?? null),
+          );
+        });
     });
 
     // Une pastille mène directement à son étape, avec un court fondu.

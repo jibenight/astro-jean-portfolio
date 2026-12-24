@@ -516,6 +516,52 @@ test('propose une version immersive sans alourdir le site', async ({
   }
 });
 
+test('revient à la version immersive en fermant une rubrique ouverte depuis elle', async ({
+  page,
+}) => {
+  // Sans le fondu entre pages : Chromium sans écran cesse de produire des
+  // images après lui, et les clics attendraient sans fin.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/univers/');
+  const univers = page.locator('#univers');
+  await expect(univers).toHaveAttribute('data-webgl', /on|off/);
+  const immersive = (await univers.getAttribute('data-webgl')) === 'on';
+
+  if (immersive) {
+    await page
+      .getByRole('button', { name: 'Compétences', exact: true })
+      .focus();
+    await page.keyboard.press('Enter');
+    await expect(univers).toHaveAttribute('data-stage', 'skills');
+  }
+  await page.getByRole('link', { name: 'Voir mes compétences' }).click();
+  await expect(page).toHaveURL(/\/#skills$/);
+  const skills = page.locator('#skills-wrapper');
+  await expect(skills).toHaveClass(/active/);
+
+  // Fermer la rubrique ramène à l’étape quittée, pas à l’accueil classique.
+  await skills.getByRole('button', { name: 'Fermer la section' }).click();
+  await expect(page).toHaveURL(/\/univers\/$/);
+  if (immersive) {
+    await expect(page.locator('#univers')).toHaveAttribute(
+      'data-stage',
+      'skills',
+    );
+  } else {
+    await expect(page.locator('[data-card="skills"]')).toBeInViewport();
+  }
+
+  // Arrivé par « Aller à l’essentiel », le visiteur reste sur le site
+  // classique quand il ferme une rubrique.
+  await page.getByRole('link', { name: 'Aller à l’essentiel' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.locator('#home [data-target="contact"]').click();
+  await expect(page.locator('#contact-wrapper')).toHaveClass(/active/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#home-wrapper')).toHaveClass(/active/);
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('ne présente aucune violation d’accessibilité grave', async ({ page }) => {
   await page.goto('/');
   const results = await new AxeBuilder({ page })
