@@ -167,11 +167,37 @@ test('présente SenSaaS en tête du portfolio', async ({ page }) => {
   await expect(page.locator('.tech-list')).toHaveCount(0);
 });
 
+test('garde le portfolio ouvert sur un lien interne', async ({ page }) => {
+  await page.goto('/#portfolio');
+  const panel = page.locator('#portfolio-wrapper');
+  await expect(panel).toHaveClass('panel active');
+
+  await page.getByRole('link', { name: /Découvrir les projets/ }).click();
+  await expect(page).toHaveURL(/#selected-work$/);
+  await expect(page.locator('#selected-work-title')).toBeInViewport();
+  await expect(panel).toHaveClass('panel active');
+  await expect(page.locator('#home-wrapper')).toHaveClass('panel hidden');
+
+  // Le lien direct ouvre aussi le portfolio, au bon endroit.
+  await page.goto('/design-system/');
+  await page.goto('/#selected-work');
+  await expect(panel).toHaveClass('panel active');
+  await expect(page.locator('#selected-work-title')).toBeInViewport();
+});
+
 test('propose le CV en téléchargement', async ({ page, request }) => {
-  await page.goto('/#about');
-  await expect(
-    page.getByRole('link', { name: 'Télécharger mon CV' }),
-  ).toHaveAttribute('href', '/CV-Jean-Nguyen.pdf');
+  // Le bouton existe sur l’accueil et dans le panneau « À propos ».
+  for (const [url, section] of [
+    ['/', '#home'],
+    ['/#about', '#about'],
+  ]) {
+    await page.goto(url);
+    const link = page
+      .locator(section)
+      .getByRole('link', { name: 'Télécharger mon CV' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', '/CV-Jean-Nguyen.pdf');
+  }
 
   const cv = await request.get('/CV-Jean-Nguyen.pdf');
   expect(cv.ok()).toBeTruthy();

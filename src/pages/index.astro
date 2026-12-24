@@ -217,10 +217,32 @@ import Contact from '../components/Contact.astro';
       });
     }
 
+    // Une ancre peut désigner un panneau, ou un élément à l'intérieur de l'un
+    // d'eux (#selected-work dans le portfolio).
+    function sectionIdFor(hash) {
+      if (sections[hash]) return hash;
+      const target = hash ? document.getElementById(hash) : null;
+      if (!target) return undefined;
+      return Object.keys(sections).find((id) => sections[id].contains(target));
+    }
+
     function syncFromLocation({ moveFocus = false } = {}) {
-      const sectionId = location.hash.slice(1);
-      if (sections[sectionId]) {
+      const hash = location.hash.slice(1);
+      const sectionId = sectionIdFor(hash);
+      if (sectionId) {
+        const section = sections[sectionId];
+        const alreadyOpen = activeSection === sectionId;
         openSection(sectionId, { updateHistory: false, moveFocus });
+        if (hash !== sectionId) {
+          const scrollToTarget = () =>
+            document.getElementById(hash)?.scrollIntoView();
+          // Pendant le glissement, le panneau est encore hors de l'écran.
+          if (alreadyOpen) scrollToTarget();
+          else
+            section.addEventListener('panel:open', scrollToTarget, {
+              once: true,
+            });
+        }
       } else if (activeSection) {
         window.closeSection(activeSection, { updateHistory: false });
       }

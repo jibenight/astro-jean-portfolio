@@ -571,6 +571,11 @@ const getProjectYear = (project: { date: string }) =>
     background: var(--portfolio-blue);
   }
 
+  /* Laisse le titre visible sous la barre de filtres, qui reste collée. */
+  #selected-work {
+    scroll-margin-top: 5.5rem;
+  }
+
   .portfolio-group {
     margin-bottom: clamp(5rem, 10vw, 9rem);
   }

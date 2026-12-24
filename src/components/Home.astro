@@ -55,6 +55,9 @@ const heroPoster = await getImage({
       <Button variant="inverse" size="lg" data-target="contact">
         Me contacter
       </Button>
+      <Button variant="inverse" size="lg" href="/CV-Jean-Nguyen.pdf" download>
+        Télécharger mon CV
+      </Button>
       <div class="kpis">
         <span><strong>Produit</strong> SaaS de gestion</span>
         <span><strong>Agents IA</strong> Claude Code & Codex</span>
@@ -187,6 +190,11 @@ const heroPoster = await getImage({
 
     .hero-content {
       padding-bottom: 4rem;
+    }
+
+    /* Trois boutons empilés : espacement réduit pour tenir à l’écran. */
+    .hero-cta {
+      gap: var(--space-4);
     }
   }
 
