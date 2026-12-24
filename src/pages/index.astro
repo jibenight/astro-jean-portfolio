@@ -136,6 +136,7 @@ import Contact from '../components/Contact.astro';
       updateVideos(homeEl, false);
       slideIn(section, direction, () => {
         updateVideos(section, true);
+        section.dispatchEvent(new CustomEvent('panel:open'));
         if (!moveFocus) return;
         const heading = section.querySelector('h2');
         if (heading) {

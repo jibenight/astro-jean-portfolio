@@ -1,7 +1,15 @@
 ---
+import { getImage } from 'astro:assets';
 import heroVideo from '../assets/video/dev_web.mp4';
-import heroPoster from '../assets/images/background-jean-Q100.jpg';
+import heroImage from '../assets/images/background-jean-Q100.jpg';
 import Button from './ui/Button.astro';
+
+const heroPoster = await getImage({
+  src: heroImage,
+  width: 1920,
+  format: 'webp',
+  quality: 85,
+});
 ---
 
 <section
@@ -19,7 +27,12 @@ import Button from './ui/Button.astro';
     poster={heroPoster.src}
     aria-hidden="true"
   >
-    <source src={heroVideo} type="video/mp4" />
+    {/* Sans vidéo sur mobile : seule l'image de fond y est affichée. */}
+    <source
+      src={heroVideo}
+      type="video/mp4"
+      media="(min-width: 769px) and (prefers-reduced-motion: no-preference)"
+    />
   </video>
   <div class="overlay"></div>
 

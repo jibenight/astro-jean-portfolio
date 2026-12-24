@@ -225,20 +225,27 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
   </div>
 </section>
 
-<script
-  is:inline
-  src={turnstileSiteKey
-    ? 'https://challenges.cloudflare.com/turnstile/v0/api.js'
-    : undefined}
-  async
-  defer></script>
-
 <script is:inline>
+  // Turnstile n'est chargé qu'à la première ouverture du panneau.
+  if (document.querySelector('.cf-turnstile')) {
+    document.getElementById('contact-wrapper')?.addEventListener(
+      'panel:open',
+      () => {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+        script.async = true;
+        document.head.append(script);
+      },
+      { once: true },
+    );
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const revealBlocks = document.querySelectorAll(
       '.reveal-left, .reveal-right',
     );
     const form = document.getElementById('contact-form');
+
     const statusEl = document.getElementById('contact-status');
     const submitButton = form?.querySelector('[type="submit"]');
 

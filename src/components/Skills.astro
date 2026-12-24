@@ -1,9 +1,16 @@
 ---
+import { getImage } from 'astro:assets';
 import Close from './Close.astro';
 import Button from './ui/Button.astro';
 import PanelHeading from './ui/PanelHeading.astro';
 import heroVideo from '../assets/video/code.mp4';
-import heroPoster from '../assets/images/console-video.png';
+import heroImage from '../assets/images/console-video.png';
+
+const heroPoster = await getImage({
+  src: heroImage,
+  width: 360,
+  format: 'webp',
+});
 const iconBasePath = '/icons-dev/';
 const yearsExperience = Math.max(0, new Date().getFullYear() - 2017);
 
@@ -159,6 +166,7 @@ const metrics = [
                   alt={`Icône ${skill.label}`}
                   width="40"
                   height="40"
+                  loading="lazy"
                 />
                 <span>{skill.label}</span>
               </div>

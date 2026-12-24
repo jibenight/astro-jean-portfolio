@@ -80,6 +80,26 @@ test('laisse le glissement des panneaux aller à son terme', async ({
   await expect(page.locator('#home-wrapper')).toHaveClass('panel active');
 });
 
+test('ne charge les ressources lourdes que lorsqu’elles servent', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.abort(),
+  );
+  const hasVideo = () => requests.some((url) => url.includes('.mp4'));
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect(hasVideo()).toBe(false);
+  expect(requests.some((url) => url.includes('turnstile'))).toBe(false);
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?desktop', { waitUntil: 'load' });
+  await expect.poll(hasVideo).toBe(true);
+});
+
 test('affiche le menu hamburger sur mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
