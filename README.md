@@ -13,7 +13,8 @@ Site vitrine construit avec Astro. Navigation plein écran (desktop) et menu ove
 
 ## Installation & lancement
 
-Le projet demande Node.js 22.12 ou une version supérieure.
+Le projet demande Node.js 22.23.4 ou une version supérieure. La version utilisée par
+GitHub Actions et Cloudflare est fixée dans `.node-version`.
 
 ```sh
 npm ci

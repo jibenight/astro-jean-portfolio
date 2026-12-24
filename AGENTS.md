@@ -13,7 +13,7 @@ Guidance for AI coding agents working in this repository. This is the single sou
 
 ## Commands
 
-Requires Node.js >= 22.12.
+Requires Node.js >= 22.23.4. `.node-version` sets the version used by GitHub Actions and Cloudflare.
 
 ```bash
 npm run dev             # Astro dev server on http://localhost:4321
