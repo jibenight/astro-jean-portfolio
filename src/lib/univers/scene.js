@@ -387,7 +387,7 @@ export function startUnivers({
       side: -0.35,
       height: 1.95,
       seed: 0.4,
-      formation: [0.7, -0.4, 2.3],
+      formation: [0.9, -0.4, 2.4],
       arc: [0, 0.4],
     },
     {
@@ -701,13 +701,15 @@ export function startUnivers({
     // quand il va vite, et reste accrochée à lui pour ne jamais le perdre.
     const zoom =
       (state.portrait ? 1.5 : 1) *
-      lerp(1, state.portrait ? 1 : 0.8, settle) *
+      lerp(1, state.portrait ? 1 : 0.86, settle) *
       (1 + 0.3 * smooth(clamp01(state.speed / 40)));
     cameraGoal
       .set(0, lerp(3.2, 2.0, settle) * zoom, 0)
       .addScaledVector(right, 8 * zoom)
       .addScaledVector(forward, lerp(3.6, 1.0, settle) * zoom);
-    cameraTarget.set(0, 1, 0).addScaledVector(forward, lerp(1.7, 0.5, settle));
+    cameraTarget
+      .set(0, 1.1, 0)
+      .addScaledVector(forward, lerp(1.7, 0.5, settle));
 
     if (!cameraReady || reducedMotion) {
       cameraAnchor.copy(heroPosition);

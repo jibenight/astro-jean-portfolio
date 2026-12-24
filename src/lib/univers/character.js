@@ -1,8 +1,20 @@
-// Le personnage : une figurine cartoon articulée (épaules, coudes, hanches,
-// genoux), crâne rasé et col roulé noir.
+// Le personnage : une figurine cartoon aux proportions d’adulte, articulée
+// (épaules, coudes, hanches, genoux). Crâne rasé, sourire, et au choix un
+// tee-shirt clair ou un col roulé noir.
 
 import * as THREE from 'three';
 import { COLORS } from './materials.js';
+
+const OUTFITS = {
+  tee: { top: 0xf3ede2, sleeves: 'short' },
+  col: { top: COLORS.sweater, sleeves: 'long' },
+};
+
+// Profil lissé : la silhouette tournée autour de l’axe vertical reste ronde.
+const profile = (list, samples = 30) =>
+  new THREE.SplineCurve(
+    list.map(([x, y]) => new THREE.Vector2(x, y)),
+  ).getPoints(samples);
 
 // Un membre : un pivot en haut, la matière qui descend vers le bas.
 function createSegment(kit, material, radius, length) {
@@ -16,133 +28,167 @@ function createSegment(kit, material, radius, length) {
   return pivot;
 }
 
-export function createCharacter(kit) {
+export function createCharacter(kit, { outfit = 'tee' } = {}) {
   const { toon, glow, mesh } = kit;
+  const look = OUTFITS[outfit] ?? OUTFITS.tee;
+  const dark = look.top === COLORS.sweater;
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
 
   const skin = toon(COLORS.skin, { rim: 0.22 });
-  const sweater = toon(COLORS.sweater, { rim: 0.5 });
+  const top = toon(look.top, { rim: dark ? 0.5 : 0.18 });
   const trousers = toon(COLORS.trousers, { rim: 0.35 });
   const ink = toon(COLORS.ink, { rim: 0 });
 
-  // ---------- Buste, épaules marquées et taille plus fine
-  const profile = [
-    [0, 0.55],
-    [0.15, 0.55],
-    [0.185, 0.6],
-    [0.195, 0.72],
-    [0.205, 0.86],
-    [0.225, 0.98],
-    [0.205, 1.06],
-    [0.14, 1.105],
-    [0.12, 1.13],
-    [0, 1.13],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const torso = mesh(new THREE.LatheGeometry(profile, 24), sweater);
-  torso.scale.z = 0.8;
+  // ---------- Buste : épaules larges, taille plus fine
+  const torso = mesh(
+    new THREE.LatheGeometry(
+      profile([
+        [0, 0.84],
+        [0.165, 0.84],
+        [0.195, 0.9],
+        [0.195, 1.02],
+        [0.21, 1.16],
+        [0.245, 1.3],
+        [0.235, 1.385],
+        [0.17, 1.445],
+        [0.09, 1.475],
+        [0, 1.475],
+      ]),
+      28,
+    ),
+    top,
+  );
+  torso.scale.z = 0.7;
   body.add(torso);
 
-  // Col roulé : un cylindre et son bourrelet.
-  const collar = mesh(
-    new THREE.CylinderGeometry(0.116, 0.128, 0.12, 20),
-    sweater,
-  );
-  collar.position.y = 1.17;
-  const collarRoll = mesh(
-    new THREE.TorusGeometry(0.112, 0.036, 10, 24),
-    sweater,
-  );
-  collarRoll.rotation.x = Math.PI / 2;
-  collarRoll.position.y = 1.225;
-  body.add(collar, collarRoll);
+  const pelvis = mesh(new THREE.SphereGeometry(0.19, 20, 14), trousers);
+  pelvis.position.y = 0.85;
+  pelvis.scale.set(1, 0.62, 0.74);
+  body.add(pelvis);
 
-  // ---------- Tête
+  const neck = mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.14, 16), skin);
+  neck.position.y = 1.52;
+  body.add(neck);
+
+  if (look.sleeves === 'long') {
+    // Col roulé : un cylindre et son bourrelet.
+    const collar = mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.1, 18), top);
+    collar.position.y = 1.5;
+    const roll = mesh(new THREE.TorusGeometry(0.086, 0.03, 10, 24), top);
+    roll.rotation.x = Math.PI / 2;
+    roll.position.y = 1.55;
+    body.add(collar, roll);
+  } else {
+    // Encolure ronde du tee-shirt.
+    const collar = mesh(new THREE.TorusGeometry(0.094, 0.024, 10, 24), top);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.47;
+    collar.scale.y = 0.8;
+    body.add(collar);
+  }
+
+  // ---------- Tête : un ovale, plus large au crâne qu’au menton
   const head = new THREE.Group();
-  head.position.y = 1.52;
+  head.position.y = 1.8;
+  head.scale.setScalar(1.1);
   body.add(head);
 
-  const skull = mesh(new THREE.SphereGeometry(0.33, 32, 24), skin);
-  skull.scale.set(1, 1.05, 0.98);
+  const skull = mesh(
+    new THREE.LatheGeometry(
+      profile([
+        [0, -0.275],
+        [0.09, -0.268],
+        [0.155, -0.225],
+        [0.2, -0.14],
+        [0.228, -0.04],
+        [0.238, 0.05],
+        [0.228, 0.14],
+        [0.19, 0.22],
+        [0.12, 0.275],
+        [0, 0.298],
+      ]),
+      36,
+    ),
+    skin,
+  );
+  skull.scale.z = 0.96;
   head.add(skull);
 
-  const nose = mesh(new THREE.SphereGeometry(0.046, 14, 12), skin, {
+  const nose = mesh(new THREE.SphereGeometry(0.034, 14, 12), skin, {
     cast: false,
   });
-  nose.position.set(0, -0.035, 0.325);
-  nose.scale.set(0.9, 0.8, 1.05);
+  nose.position.set(0, -0.045, 0.222);
+  nose.scale.set(1.05, 0.8, 0.9);
   head.add(nose);
 
+  // Sourire large, bouche fermée.
   const smile = mesh(
-    new THREE.TorusGeometry(0.088, 0.014, 8, 22, Math.PI * 0.8),
+    new THREE.TorusGeometry(0.074, 0.0125, 8, 24, Math.PI * 0.7),
     ink,
     { cast: false },
   );
-  smile.position.set(0, -0.105, 0.297);
-  smile.rotation.set(0.2, 0, Math.PI * 1.1);
+  smile.position.set(0, -0.07, 0.207);
+  smile.rotation.set(0.15, 0, Math.PI * 1.15);
   head.add(smile);
 
   const eyes = [];
   const brows = [];
+  const browY = 0.1;
   for (const side of [-1, 1]) {
-    const ear = mesh(new THREE.SphereGeometry(0.066, 14, 12), skin);
-    ear.position.set(side * 0.325, -0.01, 0);
-    ear.scale.set(0.6, 1, 0.8);
+    const ear = mesh(new THREE.SphereGeometry(0.064, 14, 12), skin);
+    ear.position.set(side * 0.238, -0.01, -0.012);
+    ear.scale.set(0.5, 1, 0.72);
     head.add(ear);
 
-    // Œil : blanc, pupille et reflet, regroupés pour le clignement.
+    // Œil en amande, sombre, avec un petit reflet.
     const eye = new THREE.Group();
-    eye.position.set(side * 0.118, 0.035, 0.285);
-    const white = mesh(
-      new THREE.SphereGeometry(0.064, 16, 12),
-      toon(COLORS.white, { rim: 0 }),
-      { cast: false },
-    );
-    white.scale.set(1, 1.2, 0.45);
-    const pupil = mesh(new THREE.SphereGeometry(0.037, 14, 12), ink, {
+    eye.position.set(side * 0.088, 0.018, 0.203);
+    eye.rotation.y = side * 0.36;
+    const iris = mesh(new THREE.SphereGeometry(0.034, 16, 12), ink, {
       cast: false,
     });
-    pupil.position.z = 0.026;
-    pupil.scale.set(1, 1.2, 0.5);
+    iris.scale.set(1.1, 0.95, 0.45);
     const glint = new THREE.Mesh(
-      new THREE.SphereGeometry(0.012, 8, 8),
+      new THREE.SphereGeometry(0.0095, 8, 8),
       glow(COLORS.white),
     );
-    glint.position.set(0.014, 0.02, 0.046);
-    eye.add(white, pupil, glint);
+    glint.position.set(0.01, 0.012, 0.015);
+    eye.add(iris, glint);
     head.add(eye);
     eyes.push(eye);
 
-    const brow = mesh(new THREE.CapsuleGeometry(0.015, 0.075, 4, 8), ink, {
+    const brow = mesh(new THREE.CapsuleGeometry(0.0105, 0.062, 4, 8), ink, {
       cast: false,
     });
-    brow.position.set(side * 0.12, 0.145, 0.292);
-    brow.rotation.z = Math.PI / 2 - side * 0.1;
+    brow.position.set(side * 0.092, browY, 0.202);
+    brow.rotation.set(0, side * 0.36, Math.PI / 2 - side * 0.04);
     head.add(brow);
     brows.push(brow);
 
     const cheek = new THREE.Mesh(
-      new THREE.CircleGeometry(0.046, 16),
-      glow(COLORS.blush, 0.32),
+      new THREE.CircleGeometry(0.036, 16),
+      glow(COLORS.blush, 0.2),
     );
-    cheek.position.set(side * 0.205, -0.075, 0.262);
-    cheek.rotation.y = side * 0.66;
+    cheek.position.set(side * 0.152, -0.072, 0.158);
+    cheek.rotation.y = side * 0.78;
     head.add(cheek);
   }
 
   // ---------- Bras : épaule, coude, main
   const arms = [];
   for (const side of [-1, 1]) {
-    const shoulder = createSegment(kit, sweater, 0.07, 0.2);
-    shoulder.position.set(side * 0.258, 1.035, 0);
-    const elbow = createSegment(kit, sweater, 0.063, 0.19);
-    elbow.position.y = -0.2;
-    const hand = mesh(new THREE.SphereGeometry(0.08, 14, 12), skin);
-    hand.position.y = -0.23;
-    hand.scale.set(0.9, 1, 1);
-    const thumb = mesh(new THREE.SphereGeometry(0.032, 10, 8), skin);
-    thumb.position.set(-side * 0.02, -0.2, 0.07);
+    const shoulder = createSegment(kit, top, 0.064, 0.25);
+    shoulder.position.set(side * 0.272, 1.375, 0);
+    const forearm = look.sleeves === 'long' ? top : skin;
+    const elbow = createSegment(kit, forearm, 0.054, 0.23);
+    elbow.position.y = -0.25;
+    const hand = mesh(new THREE.SphereGeometry(0.068, 14, 12), skin);
+    hand.position.y = -0.275;
+    hand.scale.set(0.88, 1.05, 1);
+    const thumb = mesh(new THREE.SphereGeometry(0.027, 10, 8), skin);
+    thumb.position.set(-side * 0.018, -0.25, 0.06);
     elbow.add(hand, thumb);
     shoulder.add(elbow);
     body.add(shoulder);
@@ -152,20 +198,20 @@ export function createCharacter(kit) {
   // ---------- Jambes : hanche, genou, chaussure
   const legs = [];
   for (const side of [-1, 1]) {
-    const hip = createSegment(kit, trousers, 0.088, 0.25);
-    hip.position.set(side * 0.105, 0.62, 0);
-    const knee = createSegment(kit, trousers, 0.078, 0.24);
-    knee.position.y = -0.26;
+    const hip = createSegment(kit, trousers, 0.086, 0.36);
+    hip.position.set(side * 0.1, 0.88, 0);
+    const knee = createSegment(kit, trousers, 0.073, 0.36);
+    knee.position.y = -0.36;
 
     const shoe = mesh(
       new THREE.SphereGeometry(1, 16, 12),
       toon(COLORS.shoe, { rim: 0.2 }),
     );
-    shoe.scale.set(0.105, 0.078, 0.17);
-    shoe.position.set(0, -0.28, 0.055);
+    shoe.scale.set(0.1, 0.075, 0.165);
+    shoe.position.set(0, -0.44, 0.05);
     const sole = mesh(new THREE.SphereGeometry(1, 16, 10), toon(COLORS.brand));
-    sole.scale.set(0.112, 0.03, 0.18);
-    sole.position.set(0, -0.335, 0.055);
+    sole.scale.set(0.106, 0.03, 0.175);
+    sole.position.set(0, -0.492, 0.05);
     knee.add(shoe, sole);
 
     hip.add(knee);
@@ -173,7 +219,7 @@ export function createCharacter(kit) {
     legs.push({ hip, knee });
   }
 
-  return { root, body, head, eyes, brows, arms, legs, smile };
+  return { root, body, head, eyes, brows, browY, arms, legs, smile };
 }
 
 // Applique la pose de l’instant : marche, geste de direction, salut ou
@@ -185,21 +231,21 @@ export function poseCharacter(hero, pose) {
   const breathe = reducedMotion ? 0 : Math.sin(time * 1.8) * 0.03;
   const wave = reducedMotion ? 0 : Math.sin(time * 8);
 
-  hero.body.rotation.x = 0.11 * walk;
+  hero.body.rotation.x = 0.08 * walk;
   hero.body.scale.y = 1 + breathe * 0.35 * still;
   hero.body.position.y = Math.abs(Math.cos(phase)) * 0.055 * walk;
 
   hero.legs.forEach((leg, index) => {
     const swing = Math.sin(phase + index * Math.PI);
     const lift = Math.max(0, Math.cos(phase + index * Math.PI));
-    leg.hip.rotation.x = -swing * 0.68 * walk;
-    leg.knee.rotation.x = lift * 0.95 * walk;
+    leg.hip.rotation.x = -swing * 0.6 * walk;
+    leg.knee.rotation.x = lift * 0.85 * walk;
   });
 
   // Bras gauche : simple balancier.
   const left = hero.arms[0];
   const leftSwing = Math.sin(phase);
-  left.shoulder.rotation.x = leftSwing * 0.58 * walk;
+  left.shoulder.rotation.x = leftSwing * 0.5 * walk;
   left.shoulder.rotation.z = -0.13 - breathe;
   left.elbow.rotation.x = -(0.14 + Math.max(0, -leftSwing) * 0.55 * walk);
 
@@ -211,7 +257,7 @@ export function poseCharacter(hero, pose) {
   const settled = arrival * still;
   const hello = gesture === 'present' ? 0 : settled;
   const present = gesture === 'present' ? settled : 0;
-  right.shoulder.rotation.x = rightSwing * 0.58 * walk - 1.42 * point;
+  right.shoulder.rotation.x = rightSwing * 0.5 * walk - 1.42 * point;
   right.shoulder.rotation.z = 0.13 + breathe + 2.15 * hello + 1.25 * present;
   right.elbow.rotation.x =
     -(0.14 + Math.max(0, -rightSwing) * 0.55 * walk) * (1 - point);
@@ -229,6 +275,6 @@ export function poseCharacter(hero, pose) {
     eye.scale.y = blink;
   });
   hero.brows.forEach((brow) => {
-    brow.position.y = 0.145 + 0.022 * settled + 0.01 * point;
+    brow.position.y = hero.browY + 0.016 * settled + 0.008 * point;
   });
 }
