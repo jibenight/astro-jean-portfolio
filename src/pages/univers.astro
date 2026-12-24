@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import Button from '../components/ui/Button.astro';
 
-// Prototype de la version immersive : un parcours en quatre étapes, une par
+// Version immersive du site : un parcours en quatre étapes, une par
 // rubrique du site. La scène 3D n’est chargée que sur cette page.
 const stops = [
   { key: 'about', label: 'À propos' },
@@ -40,8 +40,8 @@ const skills = [
 ---
 
 <Layout
-  title="Version immersive (prototype) — Jean Nguyen"
-  description="Prototype : un parcours en 3D où Jean Nguyen dirige des agents IA qui tracent, construisent et contrôlent le chemin, d’une rubrique à l’autre."
+  title="Version immersive — Jean Nguyen"
+  description="Un parcours en 3D où Jean Nguyen dirige des agents IA qui tracent, construisent et contrôlent le chemin, d’une rubrique à l’autre."
   noindex
 >
   <main
@@ -54,9 +54,7 @@ const skills = [
     <div class="univers-labels" aria-hidden="true"></div>
 
     <header class="univers-top">
-      <p class="univers-kicker">
-        Prototype<span class="univers-kicker-more"> · version immersive</span>
-      </p>
+      <p class="univers-kicker">Version immersive</p>
       <Button href="/" variant="inverse" size="sm">Aller à l’essentiel</Button>
     </header>
 
@@ -637,10 +635,6 @@ const skills = [
   }
 
   @media (max-width: 640px) {
-    .univers-kicker-more {
-      display: none;
-    }
-
     .univers-intro {
       top: 4.5rem;
     }

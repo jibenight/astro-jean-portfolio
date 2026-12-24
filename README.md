@@ -105,7 +105,7 @@ src/
     index.astro            Page principale et navigation entre panneaux
     projets/[slug].astro   Une page par projet
     design-system.astro    Référence vivante des composants et des animations
-    univers.astro          Prototype de version immersive en 3D
+    univers.astro          Version immersive en 3D
     mentions-legales.astro, 404.astro, sitemap.xml.ts
   components/
     Home, About, Portfolio, Skills, Contact   Un fichier par écran
