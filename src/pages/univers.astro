@@ -1,0 +1,440 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+
+// Prototype de la version immersive : une seule étape (« À propos »).
+// La scène 3D n’est chargée que sur cette page.
+const steps = [
+  { label: 'À propos', state: 'current' },
+  { label: 'Portfolio', state: 'soon' },
+  { label: 'Compétences', state: 'soon' },
+  { label: 'Contact', state: 'soon' },
+];
+
+const labels = {
+  plan: 'Cadrer',
+  build: 'Construire',
+  check: 'Contrôler',
+  about: 'À propos',
+  portfolio: 'Portfolio · à venir',
+  skills: 'Compétences · à venir',
+  contact: 'Contact · à venir',
+};
+---
+
+<Layout
+  title="Version immersive (prototype) — Jean Nguyen"
+  description="Prototype : un parcours en 3D où Jean Nguyen dirige des agents IA qui tracent, construisent et contrôlent le chemin."
+  noindex
+>
+  <main
+    id="univers"
+    class="univers"
+    data-stage="intro"
+    data-labels={JSON.stringify(labels)}
+  >
+    <canvas class="univers-canvas" aria-hidden="true"></canvas>
+    <div class="univers-labels" aria-hidden="true"></div>
+
+    <header class="univers-top">
+      <p class="univers-kicker">
+        Prototype<span class="univers-kicker-more"> · version immersive</span>
+      </p>
+      <Button href="/" variant="inverse" size="sm">Aller à l’essentiel</Button>
+    </header>
+
+    <section class="univers-intro" aria-labelledby="univers-title">
+      <h1 id="univers-title">Je dirige des agents IA.</h1>
+      <p>
+        Ils tracent le plan, posent les dalles et contrôlent le chemin. La
+        direction, c’est moi qui la donne.
+      </p>
+      <p class="univers-hint">
+        <span aria-hidden="true">↓</span> Faites défiler pour avancer
+      </p>
+    </section>
+
+    <section class="univers-card" aria-labelledby="univers-about">
+      <p class="univers-kicker">Étape 1 sur 4 · À propos</p>
+      <h2 id="univers-about">
+        Des agents IA, une décision <em>humaine.</em>
+      </h2>
+      <p>
+        Ma spécialité : faire produire le code par des agents IA, en gardant la
+        main sur les choix et la qualité.
+      </p>
+      <div class="univers-actions">
+        <Button href="/#about">Lire mon parcours</Button>
+        <Button href="/#contact" variant="inverse">Me contacter</Button>
+      </div>
+      <p class="univers-note">
+        Portfolio, Compétences et Contact arrivent dans la suite du parcours.
+      </p>
+    </section>
+
+    <ol class="univers-steps" aria-label="Étapes du parcours">
+      {
+        steps.map((step) => (
+          <li
+            class:list={{ 'is-current': step.state === 'current' }}
+            aria-current={step.state === 'current' ? 'step' : undefined}
+          >
+            {step.label}
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="univers-fallback">
+      La scène 3D ne peut pas s’afficher sur cet appareil.
+      <a href="/">Voir la version classique du site</a>
+    </p>
+  </main>
+</Layout>
+
+<script>
+  import { startUnivers } from '../lib/univers/scene.js';
+
+  const root = document.getElementById('univers');
+  const canvas = root?.querySelector('.univers-canvas');
+  const labelsRoot = root?.querySelector('.univers-labels');
+
+  if (root && canvas && labelsRoot) {
+    startUnivers({
+      root,
+      canvas,
+      labelsRoot,
+      labels: JSON.parse(root.dataset.labels || '{}'),
+    });
+  }
+</script>
+
+<style>
+  /* La hauteur de la page donne la longueur du parcours : le défilement fait
+     avancer le personnage. */
+  .univers {
+    position: relative;
+    height: 520vh;
+    color: var(--color-text-inverse);
+    background: linear-gradient(
+      180deg,
+      #07111f 0%,
+      #0b2f55 28%,
+      #1877cf 58%,
+      #6dbdf7 82%,
+      #c8e8ff 100%
+    );
+    background-attachment: fixed;
+  }
+
+  .univers-canvas,
+  .univers-labels {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .univers-canvas {
+    display: block;
+  }
+
+  .univers-labels {
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Étiquettes accrochées aux objets de la scène. */
+  .univers :global(.univers-tag) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.28rem 0.7rem;
+    border: 2px solid var(--color-neutral-950);
+    border-radius: var(--radius-pill);
+    color: var(--color-neutral-950);
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+    background: var(--color-neutral-0);
+    box-shadow: 0 3px 0 var(--color-neutral-950);
+    transition: opacity var(--duration-base) var(--ease-standard);
+    will-change: transform;
+  }
+
+  .univers :global(.univers-tag.is-plan) {
+    background: #9bd6ff;
+  }
+
+  .univers :global(.univers-tag.is-build) {
+    background: #ffd27a;
+  }
+
+  .univers :global(.univers-tag.is-check) {
+    background: #86efc5;
+  }
+
+  .univers :global(.univers-tag.is-board) {
+    border-color: transparent;
+    color: var(--color-neutral-0);
+    font-size: 1rem;
+    background: none;
+    box-shadow: none;
+    transform-origin: center;
+  }
+
+  .univers :global(.univers-tag.is-island) {
+    border-color: rgba(255, 255, 255, 0.5);
+    color: var(--color-neutral-0);
+    background: rgba(7, 17, 31, 0.55);
+    box-shadow: none;
+  }
+
+  /* À l’arrivée, les étapes à venir s’effacent derrière la carte. */
+  .univers[data-stage='arrive'] :global(.univers-tag.is-island) {
+    opacity: 0;
+  }
+
+  .univers-top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .univers-kicker {
+    margin: 0;
+    color: var(--color-brand-300);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.16rem;
+    text-transform: uppercase;
+  }
+
+  .univers-intro,
+  .univers-card {
+    position: fixed;
+    z-index: 2;
+    transition:
+      opacity var(--duration-liquid) var(--ease-standard),
+      translate var(--duration-liquid-slow) var(--ease-liquid-soft);
+  }
+
+  .univers-intro {
+    top: clamp(4.5rem, 14vh, 8rem);
+    left: clamp(1rem, 6vw, 5rem);
+    max-width: min(34rem, calc(100% - 2rem));
+    text-shadow: 0 6px 24px rgba(7, 17, 31, 0.6);
+  }
+
+  .univers-intro h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 600;
+    letter-spacing: var(--letter-spacing-tight);
+    line-height: var(--line-height-tight);
+  }
+
+  .univers-intro p {
+    max-width: 30rem;
+    margin: var(--space-4) 0 0;
+    color: var(--color-neutral-200);
+  }
+
+  .univers-intro .univers-hint {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius-pill);
+    color: var(--color-neutral-0);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    background: rgba(7, 17, 31, 0.4);
+    text-shadow: none;
+  }
+
+  .univers-hint span {
+    animation: univers-bounce 1.4s var(--ease-liquid-soft) infinite;
+  }
+
+  @keyframes univers-bounce {
+    0%,
+    100% {
+      translate: 0 -2px;
+    }
+    50% {
+      translate: 0 4px;
+    }
+  }
+
+  .univers[data-stage='walk'] .univers-intro,
+  .univers[data-stage='arrive'] .univers-intro {
+    opacity: 0;
+    translate: 0 -1.5rem;
+    pointer-events: none;
+  }
+
+  /* Carte d’arrivée : visible à la dernière étape, ou dès qu’un de ses
+     liens reçoit le focus au clavier. */
+  .univers-card {
+    bottom: clamp(4.5rem, 10vh, 7rem);
+    left: clamp(1rem, 6vw, 5rem);
+    width: min(30rem, calc(100% - 2rem));
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: var(--radius-xl);
+    background: rgba(7, 17, 31, 0.72);
+    box-shadow:
+      var(--glass-edge),
+      0 24px 60px rgba(7, 17, 31, 0.45);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    opacity: 0;
+    translate: 0 2rem;
+    pointer-events: none;
+  }
+
+  .univers[data-stage='arrive'] .univers-card,
+  .univers-card:focus-within {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  .univers-card h2 {
+    margin: var(--space-3) 0 0;
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: var(--letter-spacing-tight);
+    line-height: var(--line-height-heading);
+  }
+
+  .univers-card h2 em {
+    color: var(--color-brand-500);
+    font-style: normal;
+  }
+
+  .univers-card p {
+    margin: var(--space-3) 0 0;
+    color: var(--color-neutral-200);
+    font-size: var(--font-size-md);
+  }
+
+  .univers-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .univers-card .univers-note {
+    color: var(--color-neutral-300);
+    font-size: var(--font-size-sm);
+  }
+
+  .univers-steps {
+    position: fixed;
+    inset: auto 0 var(--space-5);
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0 var(--space-4);
+    list-style: none;
+  }
+
+  .univers-steps li {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-pill);
+    color: var(--color-neutral-0);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    background: rgba(7, 17, 31, 0.5);
+    opacity: 0.72;
+  }
+
+  /* La première pastille se remplit à mesure que le personnage avance. */
+  .univers-steps li.is-current {
+    border-color: var(--color-brand-300);
+    background: linear-gradient(
+      90deg,
+      var(--color-brand-600) calc(var(--univers-progress, 0) * 100%),
+      rgba(7, 17, 31, 0.6) 0
+    );
+    opacity: 1;
+  }
+
+  .univers-fallback {
+    position: fixed;
+    inset: auto 0 5rem;
+    z-index: 2;
+    display: none;
+    margin: 0;
+    padding: 0 var(--space-4);
+    text-align: center;
+  }
+
+  .univers-fallback a {
+    text-decoration: underline;
+  }
+
+  .univers[data-webgl='off'] .univers-fallback {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .univers-kicker-more {
+      display: none;
+    }
+
+    .univers-intro {
+      top: 4.5rem;
+    }
+
+    .univers-card {
+      bottom: 3.75rem;
+    }
+
+    .univers-actions :global(.ui-button) {
+      flex: 1 1 auto;
+    }
+
+    .univers-steps {
+      inset: auto 0 var(--space-3);
+      gap: var(--space-1);
+    }
+
+    .univers-steps li {
+      padding: 0.3rem 0.55rem;
+      font-size: 0.68rem;
+    }
+
+    .univers :global(.univers-tag) {
+      font-size: 0.7rem;
+    }
+
+    /* Sur téléphone, le titre occupe le haut de l’écran. */
+    .univers[data-stage='intro'] :global(.univers-tag.is-island) {
+      opacity: 0;
+    }
+
+    .univers-card .univers-note {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .univers-hint span {
+      animation: none;
+    }
+  }
+</style>

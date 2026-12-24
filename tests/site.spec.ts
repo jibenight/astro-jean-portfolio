@@ -423,6 +423,46 @@ test('documente le design system et ses composants', async ({ page }) => {
   expect(severeViolations).toEqual([]);
 });
 
+test('propose une version immersive sans alourdir le site', async ({
+  page,
+}) => {
+  // La bibliothèque 3D ne doit être chargée que sur la page immersive.
+  const scripts: string[] = [];
+  page.on('response', (response) => {
+    if (response.request().resourceType() === 'script') {
+      scripts.push(response.url());
+    }
+  });
+  await page.goto('/');
+  await expect(page.locator('#home h1')).toBeVisible();
+  expect(scripts.filter((url) => /three|univers/.test(url))).toEqual([]);
+
+  await page.goto('/univers/');
+  const univers = page.locator('#univers');
+  await expect(
+    page.getByRole('heading', { name: 'Je dirige des agents IA.' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Aller à l’essentiel' }),
+  ).toHaveAttribute('href', '/');
+  await expect(univers).toHaveAttribute('data-webgl', /on|off/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  );
+
+  // En fin de parcours, la carte « À propos » renvoie vers le site.
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  if ((await univers.getAttribute('data-webgl')) === 'on') {
+    await expect(univers).toHaveAttribute('data-stage', 'arrive');
+  }
+  await expect(
+    page.getByRole('link', { name: 'Lire mon parcours' }),
+  ).toHaveAttribute('href', '/#about');
+});
+
 test('ne présente aucune violation d’accessibilité grave', async ({ page }) => {
   await page.goto('/');
   const results = await new AxeBuilder({ page })
