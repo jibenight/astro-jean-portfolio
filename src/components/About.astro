@@ -210,7 +210,7 @@ const isAvailable = true;
       <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">01</div>
         <h4>Cadrer</h4>
-        <ul>
+        <ul role="list">
           <li>Besoin, plan et critères de réussite écrits avant le code</li>
           <li>Règles du projet données aux agents</li>
         </ul>
@@ -218,7 +218,7 @@ const isAvailable = true;
       <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">02</div>
         <h4>Construire avec les agents</h4>
-        <ul>
+        <ul role="list">
           <li>Code, refonte de l’existant et documentation</li>
           <li>Architecture simple, facile à faire évoluer</li>
         </ul>
@@ -226,7 +226,7 @@ const isAvailable = true;
       <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">03</div>
         <h4>Contrôler et décider</h4>
-        <ul>
+        <ul role="list">
           <li>Tests automatiques et vérification à l’écran</li>
           <li>Rien ne part en ligne sans validation humaine</li>
         </ul>
@@ -605,16 +605,6 @@ const isAvailable = true;
     overflow: hidden;
   }
 
-  .timeline-card::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background: var(--color-brand-500);
-    opacity: 1;
-    pointer-events: none;
-  }
-
   .timeline-card h4 {
     position: relative;
     z-index: 1;
@@ -669,8 +659,33 @@ const isAvailable = true;
   }
 
   .method-card ul {
-    padding-left: 1rem;
-    color: #4f4f4f;
+    display: grid;
+    gap: 0.6rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    color: var(--color-text-muted);
+    list-style: none;
+  }
+
+  /* Une coche bleue remplace la puce. */
+  .method-card li {
+    position: relative;
+    padding-left: 1.8rem;
+    line-height: 1.35;
+  }
+
+  .method-card li::before {
+    position: absolute;
+    top: 0.08em;
+    left: 0;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 1px solid var(--color-brand-300);
+    border-radius: 50%;
+    background: var(--color-brand-50)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23075f9f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 6.4l2.2 2.3 4.6-5.2'/%3E%3C/svg%3E")
+      center / 0.7rem no-repeat;
+    content: '';
   }
 
   .facts-grid {
