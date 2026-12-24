@@ -119,7 +119,23 @@ qu’après validation de l’URL `workers.dev` et du formulaire.
 
 ## 7. Déploiement depuis GitHub
 
-Le workflow manuel `Déploiement Cloudflare` attend :
+Le dépôt est relié aux **Workers Builds** de Cloudflare : chaque push sur
+`main` est une mise en production. Les réglages se trouvent dans le tableau de
+bord Cloudflare (**Workers > `astro-jean-portfolio` > Settings > Builds**) :
+
+- branche de production : `main` ;
+- commande de build : `npm run validate` ;
+- commande de déploiement :
+  `npm run check:turnstile && npx wrangler deploy` ;
+- variable de build : `PUBLIC_TURNSTILE_SITE_KEY` ;
+- builds de prévisualisation des autres branches : désactivés.
+
+Si un contrôle échoue, rien n’est publié et la version en ligne reste en place.
+Les tests navigateur tournent dans GitHub Actions et ne bloquent pas la
+publication.
+
+Le workflow GitHub `Déploiement Cloudflare` reste disponible, en lancement
+manuel uniquement. Il attend :
 
 - secret GitHub `CLOUDFLARE_ACCOUNT_ID` ;
 - secret GitHub `CLOUDFLARE_API_TOKEN` créé avec le modèle limité **Edit
@@ -130,14 +146,6 @@ Le workflow manuel `Déploiement Cloudflare` attend :
 
 Les secrets `TURNSTILE_SECRET_KEY` et `RESEND_API_KEY` restent stockés dans
 Cloudflare et n’ont pas besoin d’être copiés dans GitHub.
-
-Une alternative consiste à connecter directement le dépôt aux Workers Builds
-de Cloudflare. Dans ce cas :
-
-- commande de build : `npm run validate` ;
-- commande de déploiement :
-  `npm run check:turnstile && npx wrangler deploy` ;
-- variable de build : `PUBLIC_TURNSTILE_SITE_KEY`.
 
 ## 8. Protéger Sveltia avec Cloudflare Access
 

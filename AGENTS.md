@@ -2,6 +2,12 @@
 
 Guidance for AI coding agents working in this repository. This is the single source of truth: `CLAUDE.md` only imports this file.
 
+## Start here
+
+This is Jean Nguyen's personal portfolio, live at <https://jean-nguyen.dev>. It positions him as a specialist in AI-driven software development ("Spécialiste du développement par IA"). The site itself is built with AI agents, so this file is written to let an agent take the project over without prior context. `README.md` gives the same overview in French for people.
+
+Read "Production safety" and "Working with Jean" before changing anything. Then use "Architecture" to find the right file.
+
 ## Production safety
 
 - **Never commit to `main`, push it, or deploy without Jean's explicit go-ahead.**
@@ -10,6 +16,22 @@ Guidance for AI coding agents working in this repository. This is the single sou
 - For manual deployments, always use `npm run deploy:cloudflare`, never `wrangler deploy` directly: it runs `check:turnstile`, which blocks the deployment if the build has no Turnstile site key (the contact form would then reject every message).
 - To check the Worker config without deploying, use `npm run check:cloudflare` (dry run).
 - Sveltia CMS (`/admin/`) commits to `main` when used in production. Fetch before assuming the local branch is up to date, and before deploying.
+
+## Working with Jean
+
+- Jean writes in French. Reply in French, in plain and concise language.
+- Work on a local branch, never directly on `main`. Committing on a local branch is fine without asking.
+- Let Jean judge visual changes himself: keep the dev server running and give him <http://localhost:4321/>. Check your own work on desktop and at phone sizes first.
+- When a change is ready, ask before pushing. Name each pending change in plain words and remind him that a push goes live. One approval covers one push, not the next.
+- After a push, confirm the Workers Build and both GitHub checks (`quality`, `browser`) succeeded, then check the live site. Report what you verified and what you did not (for example, a real phone or Safari).
+- A bug Jean reports gets a test that fails before the fix and passes after.
+
+## Design and content rules
+
+- **Keep Jean's design.** The full-screen panels, the hero video and the liquid-glass motion are his. Extend them; do not propose a redesign unless he asks for one.
+- **Positioning.** His title is "Spécialiste du développement par IA". "Développeur web" no longer describes him: do not reintroduce it in copy, metadata or the CV.
+- **This repository is public.** For an employer or client project, publish only what their own public website already states. No internal figures, architecture, names or incidents.
+- Contact details in markup follow the obfuscation rule in "Conventions".
 
 ## Commands
 
@@ -89,6 +111,16 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 - **All UI text is in French.**
 - Email addresses are obfuscated with `data-email-user` + `data-email-domain`, then rebuilt by a script in `Layout.astro`. Do not put them in plain text in the markup.
 - Use Astro's `<Image>` for content images, with `densities={[1.5, 2]}` where retina variants are needed.
+
+## Pitfalls
+
+- **Scoped styles win.** Astro scopes component styles with a `[data-astro-cid]` attribute, so a global class selector often loses to a component rule. To add motion on top of a component's own `transform`, use the individual `scale`, `translate` and `rotate` properties. Use `:global(...)` to reach a child component such as `.ui-button`.
+- **Never leave content hidden.** `data-reveal` elements are only hidden once the script in `Layout.astro` runs. They must stay visible without JavaScript and under `prefers-reduced-motion`.
+- **Protect the first paint.** Do not animate the opacity of the home `h1` or of a case-study hero image: they are the largest element on their page.
+- **Phone height.** An iPhone shows about 664 px of height with the browser bars, not 844. Content that only fits at 844 is cut off on a real phone.
+- **Phone inputs.** Form fields need a 16 px font on phones, otherwise iOS zooms in on focus. The Turnstile widget is at least 300 px wide.
+- **Playwright reuses a dev server** already listening on port 4321. If one is running, the tests run against it and against the current working tree.
+- **Tests assert French copy.** Changing a visible text usually means updating `tests/site.spec.ts`.
 
 ## Deployment
 
