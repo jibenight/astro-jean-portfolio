@@ -437,6 +437,11 @@ test('propose une version immersive sans alourdir le site', async ({
   await expect(page.locator('#home h1')).toBeVisible();
   expect(scripts.filter((url) => /three|univers/.test(url))).toEqual([]);
 
+  // L’accueil mène à la version immersive.
+  await expect(
+    page.locator('#home').getByRole('link', { name: 'Version immersive 3D' }),
+  ).toHaveAttribute('href', '/univers/');
+
   await page.goto('/univers/');
   const univers = page.locator('#univers');
   await expect(

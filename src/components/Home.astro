@@ -58,6 +58,24 @@ const heroPoster = await getImage({
       <Button variant="inverse" size="lg" href="/CV-Jean-Nguyen.pdf" download>
         Télécharger mon CV
       </Button>
+      {/* Entrée vers la version 3D du site, sur sa propre ligne. */}
+      <Button variant="inverse" href="/univers/" class="hero-immersive">
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"></path>
+          <path d="M4 7.4 12 12l8-4.6M12 12v9.2"></path>
+        </svg>
+        Version immersive
+        <span class="hero-immersive-tag">3D</span>
+      </Button>
       <div class="kpis">
         <span><strong>Produit</strong> SaaS de gestion</span>
         <span><strong>Agents IA</strong> Claude Code & Codex</span>
@@ -165,8 +183,31 @@ const heroPoster = await getImage({
     flex-wrap: wrap;
   }
 
+  /* Bouton vers la version 3D : un verre teinté de bleu, pour le distinguer
+     des actions principales sans leur faire concurrence. */
+  .hero-cta > :global(.hero-immersive) {
+    border-color: var(--color-brand-300);
+    background: color-mix(in srgb, var(--color-brand-600) 26%, transparent);
+  }
+
+  .hero-cta > :global(.hero-immersive svg) {
+    flex: none;
+    color: var(--color-brand-300);
+  }
+
+  .hero-immersive-tag {
+    padding: 0.2rem 0.45rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-neutral-950);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    background: var(--color-brand-300);
+    text-shadow: none;
+  }
+
   .kpis {
     display: flex;
+    flex-basis: 100%;
     gap: var(--space-4);
     flex-wrap: wrap;
     opacity: 0.9;
@@ -259,6 +300,10 @@ const heroPoster = await getImage({
     .hero-cta > :global(.ui-button:first-child) {
       grid-column: 1 / -1;
       font-size: var(--font-size-md);
+    }
+
+    .hero-cta > :global(.hero-immersive) {
+      grid-column: 1 / -1;
     }
 
     /* Les trois repères deviennent une seule carte en verre. */
