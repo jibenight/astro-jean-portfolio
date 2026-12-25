@@ -28,4 +28,28 @@ date: '2026-01-01'
 href: 'https://www.sensaas.fr/'
 category: 'Agents IA'
 featured: true
+en:
+  alt: 'SenSaaS home page with its management dashboard'
+  creation: 'Development within the team'
+  summary: 'A web and mobile application that makes Sage 100 accessible everywhere: sales, purchasing, stock, accounting and indicators.'
+  role: 'Development with AI agents, within the team'
+  challenge: 'Make Sage 100 management and accounting accessible from the web and mobile, with no migration and no double entry.'
+  solution: 'A connector installed at the customer’s site links Sage 100 to the application, and the data stays on the customer’s server. I work on it with AI agents on architecture, code, refactoring of existing code and quality audits.'
+  workflow:
+    - title: 'A shared knowledge base'
+      text: 'Documentation, development rules and architecture decisions are gathered in a server that the agents query before writing. They cite their sources instead of assuming.'
+    - title: 'A plan approved before the code'
+      text: 'Every change starts from a written brief: the need, the scope and the plan. A developer approves that plan before a single line is written.'
+    - title: 'Agents that execute without improvising'
+      text: 'The agent carries out the approved plan on a dedicated branch. If an assumption proves wrong, it stops and hands back control.'
+    - title: 'Rules written in the repository'
+      text: 'A lasting rule is written in the repository, not in a tool’s memory. All developers and all agents work with the same ones.'
+    - title: 'Checks before merging'
+      text: 'Each batch goes through automated checks, then a merge request review. A reported result says where it was verified.'
+    - title: 'Decisions that stay human'
+      text: 'Approving a plan, signing off acceptance and triggering the production release: these three actions are never handed to an AI.'
+  results:
+    - 'Sage 100 usable in the browser and on Windows, macOS, iOS and Android'
+    - 'Compatible with Sage 100, from version 7 to version 12'
+    - 'Listed on the Sage Marketplace'
 ---

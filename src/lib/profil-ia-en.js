@@ -3,7 +3,8 @@
  *
  * Mêmes règles que profil-ia.js : des faits déjà publics, à la troisième
  * personne, sans adresse e-mail ni téléphone. Tout changement de fond dans
- * profil-ia.js, sensaas.md ou ce-portfolio.md se reporte ici.
+ * profil-ia.js se reporte ici. Les études de cas viennent du champ `en` des
+ * fiches du portfolio.
  */
 import {
   GITHUB,
@@ -15,6 +16,7 @@ import {
   year,
   yearsExperience,
 } from './profil-ia.js';
+import { projectPaths } from './i18n.js';
 
 const keyFacts = () => [
   '**Title**: AI-Driven Software Development Specialist',
@@ -116,73 +118,31 @@ const faq = () => [
   },
   {
     q: 'How can he be contacted?',
-    a: `Through the form on the website (${SITE}/#contact) or on LinkedIn (${LINKEDIN}).`,
+    a: `Through the form on the website (${SITE}/en/#contact) or on LinkedIn (${LINKEDIN}).`,
   },
 ];
 
-/** Traduction des études de cas, par identifiant de fiche. */
-const caseStudies = {
-  sensaas: {
-    title: 'SenSaaS',
-    summary:
-      'A web and mobile application that makes Sage 100 accessible everywhere: sales, purchasing, stock, accounting and indicators.',
-    role: 'Development with AI agents, within the team',
-    challenge:
-      'Make Sage 100 management and accounting accessible from the web and mobile, with no migration and no double entry.',
-    solution:
-      'A connector installed at the customer’s site links Sage 100 to the application, and the data stays on the customer’s server. Jean Nguyen works on it with AI agents on architecture, code, refactoring of existing code and quality audits.',
-    workflow: [
-      '**A shared knowledge base.** Documentation, development rules and architecture decisions are gathered in a server that the agents query before writing. They cite their sources instead of assuming.',
-      '**A plan approved before the code.** Every change starts from a written brief: the need, the scope and the plan. A developer approves that plan before a single line is written.',
-      '**Agents that execute without improvising.** The agent carries out the approved plan on a dedicated branch. If an assumption proves wrong, it stops and hands back control.',
-      '**Rules written in the repository.** A lasting rule is written in the repository, not in a tool’s memory. All developers and all agents work with the same ones.',
-      '**Checks before merging.** Each batch goes through automated checks, then a merge request review. A reported result says where it was verified.',
-      '**Decisions that stay human.** Approving a plan, signing off acceptance and triggering the production release: these three actions are never handed to an AI.',
-    ],
-    results: [
-      'Sage 100 usable in the browser and on Windows, macOS, iOS and Android',
-      'Compatible with Sage 100, from version 7 to version 12',
-      'Listed on the Sage Marketplace',
-    ],
-  },
-  'ce-portfolio': {
-    title: 'This portfolio',
-    summary:
-      'This website is developed with AI agents. Its code, history and checks are public.',
-    role: 'Scoping, decisions and approval; code written by AI agents',
-    challenge:
-      'Evolve a live website with AI agents without taking their word for it: every change must be proven before release.',
-    solution:
-      'Jean Nguyen decides and approves. The agent measures, writes the code and checks it in a browser. Automated checks block the release if they fail, and every bug found becomes a test.',
-    workflow: [],
-    results: [
-      'Mobile home page cut from 1,665 KB to 66 KB, loading in 0.7 s instead of 9 s on a simulated slow connection (December 2026)',
-      'Fifteen invisible texts that the accessibility tool did not report, fixed and covered by a test',
-      'Release blocked if the contact form’s anti-spam key is missing',
-    ],
-  },
-};
-
 const caseStudy = (project, site) => {
-  const text = caseStudies[project.id];
   const lines = [
-    `### ${text.title}`,
+    `### ${project.title}`,
     '',
-    text.summary,
+    project.summary,
     '',
-    `- **Role**: ${text.role}`,
-    `- **Case study (in French)**: ${url(`/projets/${project.id}/`, site)}`,
+    `- **Role**: ${project.role}`,
+    `- **Case study**: ${url(projectPaths(project.id).en, site)}`,
     `- **Website**: ${project.href}`,
   ];
   if (project.github) lines.push(`- **Code**: ${project.github}`);
-  lines.push('', `**The problem.** ${text.challenge}`);
-  lines.push('', `**The solution.** ${text.solution}`);
-  if (text.workflow.length > 0) {
+  lines.push('', `**The problem.** ${project.challenge}`);
+  lines.push('', `**The solution.** ${project.solution}`);
+  if (project.workflow.length > 0) {
     lines.push('', '**The workflow put in place.**', '');
-    text.workflow.forEach((step, index) => lines.push(`${index + 1}. ${step}`));
+    project.workflow.forEach((step, index) =>
+      lines.push(`${index + 1}. **${step.title}.** ${step.text}`),
+    );
   }
   lines.push('', '**The results.**', '');
-  text.results.forEach((result) => lines.push(`- ${result}`));
+  project.results.forEach((result) => lines.push(`- ${result}`));
   return lines.join('\n');
 };
 
@@ -190,27 +150,24 @@ const projectLine = (project, site) => {
   const category =
     project.category === 'Agents IA' ? 'AI agents' : project.category;
   const code = project.github ? ` — public code: ${project.github}` : '';
-  return `- [${project.title}](${url(`/projets/${project.id}/`, site)}): ${category}, ${year(project.date)}${code}`;
+  return `- [${project.title}](${url(projectPaths(project.id).en, site)}): ${category}, ${year(project.date)}${code}`;
 };
 
 /**
  * Profil complet en anglais, lisible en une seule requête.
- * @param {Array<Record<string, any>>} projects
+ * @param {Array<Record<string, any>>} projects Projets en anglais.
  * @param {URL | string} [site]
  */
 export function buildLlmsEnglish(projects, site = SITE) {
-  const isTranslated = (project) => project.id in caseStudies;
-  const studies = projects.filter(
-    (project) => hasCaseStudy(project) && isTranslated(project),
-  );
-  const others = projects.filter((project) => !studies.includes(project));
+  const studies = projects.filter(hasCaseStudy);
+  const others = projects.filter((project) => !hasCaseStudy(project));
 
   return [
     '# Jean Nguyen — AI-Driven Software Development Specialist',
     '',
     `> ${englishSummary()}`,
     '',
-    `Source: ${url('/', site)} — profile written to be read by AI agents and search tools. The facts are those of the website and the CV. French version: ${url('/llms-full.txt', site)}`,
+    `Source: ${url('/en/', site)} — profile written to be read by AI agents and search tools. The facts are those of the website and the CV. French version: ${url('/llms-full.txt', site)}`,
     '',
     '## At a glance',
     '',
@@ -240,6 +197,8 @@ export function buildLlmsEnglish(projects, site = SITE) {
     '',
     '## Case studies',
     '',
+    'The case studies reuse the website’s text, written by Jean Nguyen in the first person.',
+    '',
     ...studies.flatMap((project) => [caseStudy(project, site), '']),
     '## Other work',
     '',
@@ -260,7 +219,7 @@ export function buildLlmsEnglish(projects, site = SITE) {
     ...faq().flatMap((item) => [`**${item.q}**`, item.a, '']),
     '## Contact',
     '',
-    `- [Contact form](${url('/#contact', site)})`,
+    `- [Contact form](${url('/en/#contact', site)})`,
     `- [LinkedIn](${LINKEDIN})`,
     `- [GitHub](${GITHUB})`,
     `- [CV in English, one-page PDF](${url('/CV-Jean-Nguyen-EN.pdf', site)})`,

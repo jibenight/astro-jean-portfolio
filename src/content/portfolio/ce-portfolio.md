@@ -17,4 +17,16 @@ logos: ['astro', 'js', 'css3']
 category: 'Agents IA'
 featured: true
 github: 'https://github.com/jibenight/astro-jean-portfolio'
+en:
+  title: 'This portfolio'
+  alt: 'Home page of Jean Nguyen’s portfolio'
+  creation: 'Development with AI agents'
+  summary: 'This website is developed with AI agents. Its code, history and checks are public.'
+  role: 'Scoping, decisions and approval; code written by AI agents'
+  challenge: 'Evolve a live website with AI agents without taking their word for it: every change must be proven before release.'
+  solution: 'I decide and I approve. The agent measures, writes the code and checks it in a browser. Automated checks block the release if they fail, and every bug found becomes a test.'
+  results:
+    - 'Mobile home page cut from 1,665 KB to 66 KB, loading in 0.7 s instead of 9 s on a simulated slow connection (December 2026)'
+    - 'Fifteen invisible texts that the accessibility tool did not report, fixed and covered by a test'
+    - 'Release blocked if the contact form’s anti-spam key is missing'
 ---

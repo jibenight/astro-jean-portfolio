@@ -6,4 +6,7 @@ creation: 'Réalisation à 100%'
 date: '2019-03-10'
 logos: ['wordpress']
 href: 'https://espace-ecocitoyen.com'
+en:
+  alt: 'Young girl in a greenhouse holding a sign'
+  creation: 'Complete build'
 ---

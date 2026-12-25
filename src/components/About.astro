@@ -8,6 +8,9 @@ import ConsoleVideo from '../assets/images/console-video.png';
 import Professeur from '../assets/images/professeur.png';
 import Clavier from '../assets/images/clavier.png';
 import Chatbot from '../assets/images/chatbot.png';
+import { useLocale } from '../lib/i18n.js';
+
+const { en, t } = useLocale(Astro.url);
 const yearsExperience = Math.max(0, new Date().getFullYear() - 2017);
 const isAvailable = true;
 ---
@@ -16,10 +19,27 @@ const isAvailable = true;
   <Close onClick="closeSection('about')" />
   <PanelHeading
     index="02"
-    label="À propos"
-    description="Ma spécialité : faire produire le code par des agents IA, en gardant la main sur les choix et la qualité."
+    label={t('À propos', 'About')}
+    description={t(
+      'Ma spécialité : faire produire le code par des agents IA, en gardant la main sur les choix et la qualité.',
+      'My speciality: having AI agents produce the code, while I stay in charge of the choices and the quality.',
+    )}
   >
-    Des agents IA,<br />une décision <span class="accent">humaine.</span>
+    {
+      en ? (
+        <>
+          AI agents,
+          <br />
+          human <span class="accent">decisions.</span>
+        </>
+      ) : (
+        <>
+          Des agents IA,
+          <br />
+          une décision <span class="accent">humaine.</span>
+        </>
+      )
+    }
   </PanelHeading>
 
   <div class="about-hero" data-reveal>
@@ -29,7 +49,10 @@ const isAvailable = true;
           <div class="portrait-mask">
             <Image
               src={aboutPortrait}
-              alt="Portrait éditorial de Jean Nguyen"
+              alt={t(
+                'Portrait éditorial de Jean Nguyen',
+                'Editorial portrait of Jean Nguyen',
+              )}
               width={480}
               height={480}
               class="portrait-img"
@@ -42,95 +65,149 @@ const isAvailable = true;
           <span class="status-dot" aria-hidden="true"></span>
           {
             isAvailable
-              ? 'Actuellement sur SenSaaS, ouvert aux échanges'
-              : 'Actuellement indisponible (revenez bientôt)'
+              ? t(
+                  'Actuellement sur SenSaaS, ouvert aux échanges',
+                  'Currently at SenSaaS, open to conversations',
+                )
+              : t(
+                  'Actuellement indisponible (revenez bientôt)',
+                  'Currently unavailable (come back soon)',
+                )
           }
         </div>
       </div>
     </div>
     <div class="hero-text">
-      <p class="eyebrow">Spécialiste du développement par IA</p>
-      <h3>Les agents écrivent, je cadre et je décide.</h3>
+      <p class="eyebrow">
+        {
+          t(
+            'Spécialiste du développement par IA',
+            'AI-driven software development specialist',
+          )
+        }
+      </p>
+      <h3>
+        {
+          t(
+            'Les agents écrivent, je cadre et je décide.',
+            'The agents write, I scope and decide.',
+          )
+        }
+      </h3>
       <p>
-        Je développe des logiciels en faisant travailler des agents IA, sans
-        perdre le contrôle du résultat. Je le fais chaque jour sur SenSaaS, une
-        application web et mobile qui rend Sage 100 accessible partout. Une
-        erreur peut y toucher une facture ou une écriture comptable : la
-        fiabilité passe avant la vitesse.
+        {
+          t(
+            'Je développe des logiciels en faisant travailler des agents IA, sans perdre le contrôle du résultat. Je le fais chaque jour sur SenSaaS, une application web et mobile qui rend Sage 100 accessible partout. Une erreur peut y toucher une facture ou une écriture comptable : la fiabilité passe avant la vitesse.',
+            'I build software by putting AI agents to work, without losing control of the result. I do it every day on SenSaaS, a web and mobile application that makes Sage 100 accessible everywhere. A mistake there can affect an invoice or an accounting entry: reliability comes before speed.',
+          )
+        }
       </p>
       <p>
-        Je m’appuie chaque jour sur des agents IA pour l’architecture, le code,
-        la refonte de l’existant et l’audit qualité. J’écris le besoin et les
-        règles, ils produisent, les tests contrôlent, et la décision finale
-        reste la mienne. Ce site est développé de la même façon, et son code est
-        public.
+        {
+          t(
+            'Je m’appuie chaque jour sur des agents IA pour l’architecture, le code, la refonte de l’existant et l’audit qualité. J’écris le besoin et les règles, ils produisent, les tests contrôlent, et la décision finale reste la mienne. Ce site est développé de la même façon, et son code est public.',
+            'I rely on AI agents every day for architecture, code, refactoring and quality audits. I write the need and the rules, they produce, the tests check, and the final decision stays mine. This website is built the same way, and its code is public.',
+          )
+        }
       </p>
 
       <p>
-        Avant cela, j’ai créé pendant des années des sites et des back-offices
-        en JavaScript, Astro, React, WordPress ou PHP. C’est cette pratique qui
-        me permet de juger ce qu’un agent propose, et de le refuser quand il le
-        faut.
+        {
+          t(
+            'Avant cela, j’ai créé pendant des années des sites et des back-offices en JavaScript, Astro, React, WordPress ou PHP. C’est cette pratique qui me permet de juger ce qu’un agent propose, et de le refuser quand il le faut.',
+            'Before that, I spent years building websites and back offices in JavaScript, Astro, React, WordPress and PHP. That practice is what lets me judge what an agent proposes, and turn it down when needed.',
+          )
+        }
       </p>
       <p>
-        Je transmets aussi cette pratique. Formateur depuis 2019, référencé dans
-        le cadre QUALIOPI, j’enseigne le développement web, WordPress et l’usage
-        de l’IA en école et en centre de formation.
+        {
+          t(
+            'Je transmets aussi cette pratique. Formateur depuis 2019, référencé dans le cadre QUALIOPI, j’enseigne le développement web, WordPress et l’usage de l’IA en école et en centre de formation.',
+            'I also pass this practice on. A trainer since 2019, registered under the French QUALIOPI quality framework, I teach web development, WordPress and the use of AI in schools and training centres.',
+          )
+        }
       </p>
       <ul class="hero-tags pill-list">
-        <li>Développement par agents IA</li>
-        <li>Cadrage & règles de projet</li>
-        <li>Refonte & architecture</li>
-        <li>Tests & audit qualité</li>
+        <li>
+          {t('Développement par agents IA', 'Development with AI agents')}
+        </li>
+        <li>{t('Cadrage & règles de projet', 'Scoping & project rules')}</li>
+        <li>{t('Refonte & architecture', 'Refactoring & architecture')}</li>
+        <li>{t('Tests & audit qualité', 'Tests & quality audits')}</li>
       </ul>
       <div class="stats-grid">
         <div>
-          <strong>{yearsExperience} ans</strong>
-          <span>d’expérience pro</span>
+          <strong>{yearsExperience} {t('ans', 'years')}</strong>
+          <span>{t('d’expérience pro', 'of professional experience')}</span>
         </div>
         <div>
-          <strong>Agents IA</strong>
-          <span>du plan à la vérification</span>
+          <strong>{t('Agents IA', 'AI agents')}</strong>
+          <span
+            >{
+              t('du plan à la vérification', 'from planning to verification')
+            }</span
+          >
         </div>
         <div>
-          <strong>Full remote</strong>
-          <span>basé à Avignon</span>
+          <strong>{t('Full remote', 'Fully remote')}</strong>
+          <span>{t('basé à Avignon', 'based in Avignon, France')}</span>
         </div>
       </div>
     </div>
   </div>
 
   <section class="timeline">
-    <h3>Parcours</h3>
+    <h3>{t('Parcours', 'Career')}</h3>
     <div class="timeline-list">
       <div class="timeline-item" data-reveal>
-        <div class="timeline-date">Aujourd’hui</div>
+        <div class="timeline-date">{t('Aujourd’hui', 'Today')}</div>
         <div class="timeline-card" data-liquid>
-          <h4>SenSaaS — Développement logiciel par IA</h4>
+          <h4>
+            {
+              t(
+                'SenSaaS — Développement logiciel par IA',
+                'SenSaaS — AI-driven software development',
+              )
+            }
+          </h4>
           <p>
-            Au sein de l’équipe, développement d’une application qui ouvre Sage
-            100 au web et au mobile.
+            {
+              t(
+                'Au sein de l’équipe, développement d’une application qui ouvre Sage 100 au web et au mobile.',
+                'Within the team, development of an application that opens up Sage 100 to the web and mobile.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
-            <li>SaaS de gestion</li>
-            <li>Agents IA</li>
-            <li>Audit qualité</li>
+            <li>{t('SaaS de gestion', 'Business management SaaS')}</li>
+            <li>{t('Agents IA', 'AI agents')}</li>
+            <li>{t('Audit qualité', 'Quality audits')}</li>
           </ul>
         </div>
       </div>
       <div class="timeline-item" data-reveal>
-        <div class="timeline-date">Depuis 2019</div>
+        <div class="timeline-date">{t('Depuis 2019', 'Since 2019')}</div>
         <div class="timeline-card" data-liquid>
-          <h4>Formateur — Web, WordPress et usage de l’IA</h4>
+          <h4>
+            {
+              t(
+                'Formateur — Web, WordPress et usage de l’IA',
+                'Trainer — Web, WordPress and the use of AI',
+              )
+            }
+          </h4>
           <p>
-            Référencé dans le cadre QUALIOPI. Cours, supports et évaluations, du
-            BTS au Bachelor et pour des demandeurs d’emploi : Sup’ de Com, M2i
-            Formation, EPSI / WIS, GRETA, Euridis, Groupe Alternance.
+            {
+              t(
+                'Référencé dans le cadre QUALIOPI. Cours, supports et évaluations, du BTS au Bachelor et pour des demandeurs d’emploi : Sup’ de Com, M2i Formation, EPSI / WIS, GRETA, Euridis, Groupe Alternance.',
+                'Registered under the French QUALIOPI quality framework. Courses, materials and assessments, from two-year diplomas to bachelor’s level and for job seekers: Sup’ de Com, M2i Formation, EPSI / WIS, GRETA, Euridis, Groupe Alternance.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
             <li>HTML/CSS</li>
             <li>WordPress</li>
-            <li>Usage de l’IA</li>
+            <li>{t('Usage de l’IA', 'Use of AI')}</li>
             <li>Green IT</li>
           </ul>
         </div>
@@ -138,38 +215,78 @@ const isAvailable = true;
       <div class="timeline-item" data-reveal>
         <div class="timeline-date">2023 - 2025</div>
         <div class="timeline-card" data-liquid>
-          <h4>Parent pause — CTO de mini-humain</h4>
+          <h4>
+            {
+              t(
+                'Parent pause — CTO de mini-humain',
+                'Parental leave — CTO of a tiny human',
+              )
+            }
+          </h4>
           <p>
-            Congé parental pour mon petit garçon : support 24/7, sprints de
-            biberons et expertise “mode nuit” validée.
+            {
+              t(
+                'Congé parental pour mon petit garçon : support 24/7, sprints de biberons et expertise “mode nuit” validée.',
+                'Parental leave for my little boy: 24/7 support, bottle-feeding sprints and proven “night mode” expertise.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
-            <li>Skill bonus : résilience + café</li>
+            <li>
+              {
+                t(
+                  'Skill bonus : résilience + café',
+                  'Bonus skill: resilience + coffee',
+                )
+              }
+            </li>
           </ul>
         </div>
       </div>
       <div class="timeline-item" data-reveal>
         <div class="timeline-date">2023</div>
         <div class="timeline-card" data-liquid>
-          <h4>GospelEvent — Front-end WordPress</h4>
+          <h4>
+            {
+              t(
+                'GospelEvent — Front-end WordPress',
+                'GospelEvent — WordPress front end',
+              )
+            }
+          </h4>
           <p>
-            Optimisation Core Web Vitals, automatisation WebP et coaching d’un
-            dev junior pour fiabiliser le site.
+            {
+              t(
+                'Optimisation Core Web Vitals, automatisation WebP et coaching d’un dev junior pour fiabiliser le site.',
+                'Core Web Vitals optimisation, automatic WebP images and mentoring of a junior developer to make the site more reliable.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
-            <li>Perf web</li>
-            <li>WebP auto</li>
-            <li>Coaching dev</li>
+            <li>{t('Perf web', 'Web performance')}</li>
+            <li>{t('WebP auto', 'Automatic WebP')}</li>
+            <li>{t('Coaching dev', 'Developer mentoring')}</li>
           </ul>
         </div>
       </div>
       <div class="timeline-item" data-reveal>
         <div class="timeline-date">2022 - 2023</div>
         <div class="timeline-card" data-liquid>
-          <h4>Itiaki — Développeur Front-end</h4>
+          <h4>
+            {
+              t(
+                'Itiaki — Développeur Front-end',
+                'Itiaki — Front-end developer',
+              )
+            }
+          </h4>
           <p>
-            Intégration du site vitrine et des interfaces reliées au back-office
-            Django, optimisation UX et responsive.
+            {
+              t(
+                'Intégration du site vitrine et des interfaces reliées au back-office Django, optimisation UX et responsive.',
+                'Built the company website and the interfaces connected to the Django back office, with UX and responsive improvements.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
             <li>Django</li>
@@ -181,14 +298,25 @@ const isAvailable = true;
       <div class="timeline-item" data-reveal>
         <div class="timeline-date">2022</div>
         <div class="timeline-card" data-liquid>
-          <h4>Opti Digital — Front-end ADS</h4>
+          <h4>
+            {
+              t(
+                'Opti Digital — Front-end ADS',
+                'Opti Digital — Advertising front end',
+              )
+            }
+          </h4>
           <p>
-            Intégration et optimisation de tags publicitaires, debug Chrome
-            DevTools, contrôle via GTM.
+            {
+              t(
+                'Intégration et optimisation de tags publicitaires, debug Chrome DevTools, contrôle via GTM.',
+                'Integration and optimisation of advertising tags, debugging in Chrome DevTools, checks with GTM.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
             <li>JS</li>
-            <li>Perf</li>
+            <li>{t('Perf', 'Performance')}</li>
             <li>Ad-tech</li>
           </ul>
         </div>
@@ -196,10 +324,21 @@ const isAvailable = true;
       <div class="timeline-item" data-reveal>
         <div class="timeline-date">2021 - 2022</div>
         <div class="timeline-card" data-liquid>
-          <h4>ilotdesarts — Front-end & back-office</h4>
+          <h4>
+            {
+              t(
+                'ilotdesarts — Front-end & back-office',
+                'ilotdesarts — Front end & back office',
+              )
+            }
+          </h4>
           <p>
-            Refonte vitrine, back-office PHP/MySQL et système de réservation en
-            ligne pour ateliers.
+            {
+              t(
+                'Refonte vitrine, back-office PHP/MySQL et système de réservation en ligne pour ateliers.',
+                'Website redesign, PHP/MySQL back office and online booking for workshops.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
             <li>PHP</li>
@@ -209,12 +348,16 @@ const isAvailable = true;
         </div>
       </div>
       <div class="timeline-item" data-reveal>
-        <div class="timeline-date">Projet perso</div>
+        <div class="timeline-date">{t('Projet perso', 'Side project')}</div>
         <div class="timeline-card" data-liquid>
           <h4>get-password.com — Astro.js</h4>
           <p>
-            Générateur de mots de passe open-source en production, hébergé et
-            maintenu par mes soins.
+            {
+              t(
+                'Générateur de mots de passe open-source en production, hébergé et maintenu par mes soins.',
+                'Open-source password generator in production, hosted and maintained by me.',
+              )
+            }
           </p>
           <ul class="timeline-tags pill-list">
             <li>Astro</li>
@@ -227,30 +370,72 @@ const isAvailable = true;
   </section>
 
   <section class="method">
-    <h3>Méthodologie</h3>
+    <h3>{t('Méthodologie', 'Method')}</h3>
     <div class="method-grid">
       <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">01</div>
-        <h4>Cadrer</h4>
+        <h4>{t('Cadrer', 'Scope')}</h4>
         <ul role="list">
-          <li>Besoin, plan et critères de réussite écrits avant le code</li>
-          <li>Règles du projet données aux agents</li>
+          <li>
+            {
+              t(
+                'Besoin, plan et critères de réussite écrits avant le code',
+                'Need, plan and success criteria written before the code',
+              )
+            }
+          </li>
+          <li>
+            {
+              t(
+                'Règles du projet données aux agents',
+                'Project rules given to the agents',
+              )
+            }
+          </li>
         </ul>
       </article>
       <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">02</div>
-        <h4>Construire avec les agents</h4>
+        <h4>{t('Construire avec les agents', 'Build with the agents')}</h4>
         <ul role="list">
-          <li>Code, refonte de l’existant et documentation</li>
-          <li>Architecture simple, facile à faire évoluer</li>
+          <li>
+            {
+              t(
+                'Code, refonte de l’existant et documentation',
+                'Code, refactoring and documentation',
+              )
+            }
+          </li>
+          <li>
+            {
+              t(
+                'Architecture simple, facile à faire évoluer',
+                'Simple architecture that is easy to evolve',
+              )
+            }
+          </li>
         </ul>
       </article>
       <article class="method-card" data-reveal data-liquid>
         <div class="method-icon">03</div>
-        <h4>Contrôler et décider</h4>
+        <h4>{t('Contrôler et décider', 'Verify and decide')}</h4>
         <ul role="list">
-          <li>Tests automatiques et vérification à l’écran</li>
-          <li>Rien ne part en ligne sans validation humaine</li>
+          <li>
+            {
+              t(
+                'Tests automatiques et vérification à l’écran',
+                'Automated tests and on-screen checks',
+              )
+            }
+          </li>
+          <li>
+            {
+              t(
+                'Rien ne part en ligne sans validation humaine',
+                'Nothing goes live without human approval',
+              )
+            }
+          </li>
         </ul>
       </article>
     </div>
@@ -267,32 +452,51 @@ const isAvailable = true;
           height={48}
           densities={[1.5, 2]}
         />
-        <h4>Formateur</h4>
+        <h4>{t('Formateur', 'Trainer')}</h4>
         <p>
-          Forme au web, à WordPress et à l’usage de l’IA, du BTS au Bachelor.
+          {
+            t(
+              'Forme au web, à WordPress et à l’usage de l’IA, du BTS au Bachelor.',
+              'Teaches web development, WordPress and the use of AI, up to bachelor’s level.',
+            )
+          }
         </p>
       </div>
       <div class="fact-card" data-reveal data-liquid>
         <Image
           src={Chatbot}
-          alt="Communauté"
+          alt={t('Communauté', 'Community')}
           width={48}
           height={48}
           densities={[1.5, 2]}
         />
-        <h4>IA</h4>
-        <p>Des agents au quotidien, du plan à la vérification.</p>
+        <h4>{t('IA', 'AI')}</h4>
+        <p>
+          {
+            t(
+              'Des agents au quotidien, du plan à la vérification.',
+              'Agents every day, from planning to verification.',
+            )
+          }
+        </p>
       </div>
       <div class="fact-card" data-reveal data-liquid>
         <Image
           src={Clavier}
-          alt="Rituel"
+          alt={t('Rituel', 'Ritual')}
           width={48}
           height={48}
           densities={[1.5, 2]}
         />
-        <h4>Boîte à outils</h4>
-        <p>Claude Code en tête, puis Astro, React ou Node selon le produit.</p>
+        <h4>{t('Boîte à outils', 'Toolbox')}</h4>
+        <p>
+          {
+            t(
+              'Claude Code en tête, puis Astro, React ou Node selon le produit.',
+              'Claude Code first, then Astro, React or Node depending on the product.',
+            )
+          }
+        </p>
       </div>
       <div class="fact-card" data-reveal data-liquid>
         <Image
@@ -302,33 +506,57 @@ const isAvailable = true;
           height={48}
           densities={[1.5, 2]}
         />
-        <h4>Jeux vidéo</h4>
-        <p>Team Diablo IV et jeux solo narratifs.</p>
+        <h4>{t('Jeux vidéo', 'Video games')}</h4>
+        <p>
+          {
+            t(
+              'Team Diablo IV et jeux solo narratifs.',
+              'Team Diablo IV and story-driven solo games.',
+            )
+          }
+        </p>
       </div>
     </div>
   </section>
 
   <section class="cta-card" data-reveal>
     <div>
-      <p class="eyebrow">Prendre un café virtuel</p>
-      <h3>Parlons logiciel, produit et agents IA.</h3>
+      <p class="eyebrow">
+        {t('Prendre un café virtuel', 'Have a virtual coffee')}
+      </p>
+      <h3>
+        {
+          t(
+            'Parlons logiciel, produit et agents IA.',
+            'Let’s talk software, product and AI agents.',
+          )
+        }
+      </h3>
       <p>
-        Un projet, une question ou un retour d’expérience à partager ?
-        Écrivez-moi.
+        {
+          t(
+            'Un projet, une question ou un retour d’expérience à partager ? Écrivez-moi.',
+            'A project, a question or an experience to share? Write to me.',
+          )
+        }
       </p>
     </div>
     <div class="cta-actions">
-      <Button href="/CV-Jean-Nguyen.pdf" variant="inverse" download>
-        Télécharger mon CV
-      </Button>
       <Button
-        href="/CV-Jean-Nguyen-EN.pdf"
+        href={en ? '/CV-Jean-Nguyen-EN.pdf' : '/CV-Jean-Nguyen.pdf'}
         variant="inverse"
-        lang="en"
-        hreflang="en"
         download
       >
-        CV in English
+        {t('Télécharger mon CV', 'Download my CV')}
+      </Button>
+      <Button
+        href={en ? '/CV-Jean-Nguyen.pdf' : '/CV-Jean-Nguyen-EN.pdf'}
+        variant="inverse"
+        lang={en ? 'fr' : 'en'}
+        hreflang={en ? 'fr' : 'en'}
+        download
+      >
+        {en ? 'CV en français' : 'CV in English'}
       </Button>
       <Button
         href="https://github.com/jibenight"
@@ -344,7 +572,7 @@ const isAvailable = true;
         data-open-popup="call-popup"
         aria-haspopup="dialog"
       >
-        Prendre contact
+        {t('Prendre contact', 'Get in touch')}
       </Button>
     </div>
   </section>

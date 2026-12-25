@@ -6,4 +6,7 @@ creation: 'Réalisation à 100%'
 date: '2022-07-01'
 logos: ['wordpress']
 href: 'https://www.okima.fr'
+en:
+  alt: 'Karima Ouldali practising tai chi at sunset'
+  creation: 'Complete build'
 ---

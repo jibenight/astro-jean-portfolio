@@ -1,5 +1,6 @@
 ---
 import Button from './ui/Button.astro';
+import { useLocale } from '../lib/i18n.js';
 
 export interface Props {
   id?: string;
@@ -13,6 +14,7 @@ const {
   email = 'contact@jean-nguyen.dev',
 } = Astro.props;
 
+const { t } = useLocale(Astro.url);
 const phoneHref = `tel:${phone.replace(/\\s+/g, '')}`;
 const [emailUser = '', emailDomain = ''] = email.split('@');
 ---
@@ -29,23 +31,30 @@ const [emailUser = '', emailDomain = ''] = email.split('@');
       class="popup-close"
       type="button"
       data-close-popup={id}
-      aria-label="Fermer le pop-up"
+      aria-label={t('Fermer le pop-up', 'Close this window')}
     >
       ×
     </button>
-    <p class="eyebrow">Contact rapide</p>
-    <h3 id={`${id}-title`}>Choisissez votre canal</h3>
+    <p class="eyebrow">{t('Contact rapide', 'Quick contact')}</p>
+    <h3 id={`${id}-title`}>
+      {t('Choisissez votre canal', 'Choose how to reach me')}
+    </h3>
     <p class="lead" id={`${id}-description`}>
-      Vous pouvez m’appeler directement ou m’écrire un mail. Réponse sous 48h
-      maximum.
+      {
+        t(
+          'Vous pouvez m’appeler directement ou m’écrire un mail. Réponse sous 48h maximum.',
+          'You can call me directly or send me an email. I reply within 48 hours.',
+        )
+      }
     </p>
     <div class="popup-actions">
-      <Button href={phoneHref}>Appeler</Button>
+      <Button href={phoneHref}>{t('Appeler', 'Call')}</Button>
       <Button
         href="#"
         variant="secondary"
         data-email-user={emailUser}
-        data-email-domain={emailDomain}>Écrire un mail</Button
+        data-email-domain={emailDomain}
+        >{t('Écrire un mail', 'Send an email')}</Button
       >
     </div>
   </div>

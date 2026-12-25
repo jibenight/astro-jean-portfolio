@@ -6,4 +6,7 @@ creation: 'Réalisation à 100%'
 date: '2021-03-10'
 logos: ['wordpress']
 href: 'https://www.aurelieteissedre.com'
+en:
+  alt: 'Stone house in Castries with green shutters'
+  creation: 'Complete build'
 ---

@@ -1,13 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import closeImage from '../assets/images/cancel.png';
+import { useLocale } from '../lib/i18n.js';
+
+const { t } = useLocale(Astro.url);
 const { width = 32, height = 32, onClick } = Astro.props;
 ---
 
 <button
   class="close"
   type="button"
-  aria-label="Fermer la section"
+  aria-label={t('Fermer la section', 'Close this section')}
   onclick={onClick}
 >
   <Image

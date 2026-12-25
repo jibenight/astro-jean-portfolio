@@ -4,6 +4,11 @@ import heroVideo from '../assets/video/dev_web.mp4';
 import heroVideoAv1 from '../assets/video/dev_web-av1.mp4';
 import heroImage from '../assets/images/background-jean-Q100.jpg';
 import Button from './ui/Button.astro';
+import { homePaths, useLocale } from '../lib/i18n.js';
+
+const { en, t } = useLocale(Astro.url);
+const otherLanguage = en ? 'fr' : 'en';
+const cvFiles = { fr: '/CV-Jean-Nguyen.pdf', en: '/CV-Jean-Nguyen-EN.pdf' };
 
 const videoMedia =
   '(min-width: 769px) and (min-height: 521px) and (prefers-reduced-motion: no-preference)';
@@ -42,24 +47,52 @@ const heroPoster = await getImage({
   <div class="overlay"></div>
 
   <div class="hero-content">
-    <p class="eyebrow">Jean Nguyen — Spécialiste du développement par IA</p>
-    <h1>Je développe des logiciels avec des agents IA.</h1>
+    <p class="eyebrow">
+      {
+        t(
+          'Jean Nguyen — Spécialiste du développement par IA',
+          'Jean Nguyen — AI-driven software development specialist',
+        )
+      }
+    </p>
+    <h1>
+      {
+        t(
+          'Je développe des logiciels avec des agents IA.',
+          'I build software with AI agents.',
+        )
+      }
+    </h1>
     <p class="lead">
-      Je cadre le besoin, je fais travailler les agents et je contrôle le
-      résultat avant toute mise en ligne. Aujourd’hui, j’applique cette méthode
-      sur SenSaaS, qui rend la gestion Sage 100 accessible sur le web et le
-      mobile.
+      {
+        t(
+          'Je cadre le besoin, je fais travailler les agents et je contrôle le résultat avant toute mise en ligne. Aujourd’hui, j’applique cette méthode sur SenSaaS, qui rend la gestion Sage 100 accessible sur le web et le mobile.',
+          'I scope the need, put the agents to work and verify the result before anything goes live. Today I apply this method on SenSaaS, which makes Sage 100 business management accessible on the web and mobile.',
+        )
+      }
     </p>
     <div class="hero-cta">
-      <Button size="lg" data-target="portfolio"> Voir mes projets </Button>
-      <Button variant="inverse" size="lg" data-target="contact">
-        Me contacter
+      <Button size="lg" data-target="portfolio">
+        {t('Voir mes projets', 'See my projects')}
       </Button>
-      <Button variant="inverse" size="lg" href="/CV-Jean-Nguyen.pdf" download>
-        Télécharger mon CV
+      <Button variant="inverse" size="lg" data-target="contact">
+        {t('Me contacter', 'Contact me')}
+      </Button>
+      <Button
+        variant="inverse"
+        size="lg"
+        href={en ? cvFiles.en : cvFiles.fr}
+        download
+      >
+        {t('Télécharger mon CV', 'Download my CV')}
       </Button>
       {/* Entrée vers la version 3D du site, sur sa propre ligne. */}
-      <Button variant="inverse" href="/univers/" class="hero-immersive">
+      <Button
+        variant="inverse"
+        href="/univers/"
+        class="hero-immersive"
+        hreflang={en ? 'fr' : undefined}
+      >
         <svg
           viewBox="0 0 24 24"
           width="18"
@@ -73,22 +106,43 @@ const heroPoster = await getImage({
           <path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"></path>
           <path d="M4 7.4 12 12l8-4.6M12 12v9.2"></path>
         </svg>
-        Version immersive
-        <span class="hero-immersive-tag">3D</span>
+        {t('Version immersive', 'Immersive version')}{' '}
+        <span class="hero-immersive-tag">{t('3D', '3D · FR')}</span>
       </Button>
+      {
+        /* Sur téléphone seulement : le choix de langue de l’en-tête y est masqué. */
+      }
       <a
-        class="hero-cv-en"
-        href="/CV-Jean-Nguyen-EN.pdf"
-        lang="en"
-        hreflang="en"
+        class="hero-alt hero-alt-site"
+        href={homePaths[otherLanguage]}
+        lang={otherLanguage}
+        hreflang={otherLanguage}
+      >
+        {en ? 'Version française' : 'English version'}
+      </a>
+      <a
+        class="hero-alt"
+        href={cvFiles[otherLanguage]}
+        lang={otherLanguage}
+        hreflang={otherLanguage}
         download
       >
-        CV in English
+        {en ? 'CV en français' : 'CV in English'}
       </a>
       <div class="kpis">
-        <span><strong>Produit</strong> SaaS de gestion</span>
-        <span><strong>Agents IA</strong> Claude Code & Codex</span>
-        <span><strong>Méthode</strong> cadrer, contrôler, décider</span>
+        <span
+          ><strong>{t('Produit', 'Product')}</strong>{' '}{
+            t('SaaS de gestion', 'Business management SaaS')
+          }</span
+        >
+        <span
+          ><strong>{t('Agents IA', 'AI agents')}</strong> Claude Code & Codex</span
+        >
+        <span
+          ><strong>{t('Méthode', 'Method')}</strong>{' '}{
+            t('cadrer, contrôler, décider', 'scope, verify, decide')
+          }</span
+        >
       </div>
     </div>
   </div>
@@ -214,8 +268,8 @@ const heroPoster = await getImage({
     text-shadow: none;
   }
 
-  /* CV anglais : un simple lien, plus discret que les boutons. */
-  .hero-cv-en {
+  /* L’autre langue : de simples liens, plus discrets que les boutons. */
+  .hero-alt {
     padding-block: var(--space-1);
     color: var(--color-neutral-0);
     font-size: 0.9rem;
@@ -226,8 +280,12 @@ const heroPoster = await getImage({
     transition: color var(--duration-fast) var(--ease-standard);
   }
 
-  .hero-cv-en:hover {
+  .hero-alt:hover {
     color: var(--color-brand-300);
+  }
+
+  .hero-alt-site {
+    display: none;
   }
 
   .kpis {
@@ -329,8 +387,11 @@ const heroPoster = await getImage({
       display: none;
     }
 
-    .hero-cv-en {
-      grid-column: 1 / -1;
+    .hero-alt-site {
+      display: inline;
+    }
+
+    .hero-alt {
       justify-self: center;
       margin-block: calc(-1 * var(--space-2));
       font-size: 0.85rem;
@@ -377,6 +438,11 @@ const heroPoster = await getImage({
   @media (max-width: 379px) {
     .hero-cta {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* L’un sous l’autre : assez d’écart pour les toucher sans se tromper. */
+    .hero-alt {
+      margin-block: 0;
     }
 
     /* Sur une colonne, le bouton vers la 3D retrouve son icône et sa pastille. */

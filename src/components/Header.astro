@@ -1,17 +1,21 @@
 ---
 import { Image } from 'astro:assets';
 import chevron from '../assets/images/chevron.png';
+import LanguageSwitch from './LanguageSwitch.astro';
+import { useLocale } from '../lib/i18n.js';
+
+const { t } = useLocale(Astro.url);
 
 const components = [
   {
-    label: 'À propos de moi',
+    label: t('À propos de moi', 'About me'),
     position: 'top',
     rotation: 90,
     target: 'about',
   },
   { label: 'Portfolio', position: 'left', rotation: 0, target: 'portfolio' },
   {
-    label: 'Mes compétences',
+    label: t('Mes compétences', 'My skills'),
     position: 'bottom',
     rotation: 270,
     target: 'skills',
@@ -24,7 +28,7 @@ const components = [
   <button
     class="menu-toggle"
     type="button"
-    aria-label="Ouvrir le menu"
+    aria-label={t('Ouvrir le menu', 'Open the menu')}
     aria-expanded="false"
     aria-controls="mobile-menu"
   >
@@ -41,10 +45,13 @@ const components = [
           </button>
         ))
       }
+      <LanguageSwitch class="lang-menu" />
     </div>
   </div>
 
-  <nav aria-label="Navigation principale">
+  <LanguageSwitch class="lang-corner" />
+
+  <nav aria-label={t('Navigation principale', 'Main navigation')}>
     {
       components.map(({ label, position, rotation, target }) => (
         <button
@@ -78,13 +85,18 @@ const components = [
 
     if (!toggle || !menu) return;
 
+    const labels =
+      document.documentElement.lang === 'en'
+        ? { open: 'Open the menu', close: 'Close the menu' }
+        : { open: 'Ouvrir le menu', close: 'Fermer le menu' };
+
     const open = () => {
       menu.classList.add('open');
       menu.removeAttribute('inert');
       menu.setAttribute('aria-hidden', 'false');
       toggle.classList.add('open');
       toggle.setAttribute('aria-expanded', 'true');
-      toggle.setAttribute('aria-label', 'Fermer le menu');
+      toggle.setAttribute('aria-label', labels.close);
       document.body.classList.add('no-scroll');
       menu.querySelector('.mobile-link')?.focus();
     };
@@ -95,7 +107,7 @@ const components = [
       menu.setAttribute('aria-hidden', 'true');
       toggle.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Ouvrir le menu');
+      toggle.setAttribute('aria-label', labels.open);
       document.body.classList.remove('no-scroll');
     };
 
@@ -444,6 +456,20 @@ const components = [
     scale: 0.95;
   }
 
+  .mobile-menu :global(.lang-menu) {
+    justify-self: center;
+    margin-top: var(--space-2);
+  }
+
+  /* En haut à droite, où aucun libellé de navigation ne se trouve. */
+  header > :global(.lang-corner) {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 12;
+    pointer-events: auto;
+  }
+
   .no-scroll {
     overflow: hidden;
   }
@@ -457,8 +483,22 @@ const components = [
       display: flex;
     }
 
+    /* À gauche du bouton du menu. */
+    header > :global(.lang-corner) {
+      top: 1.1rem;
+      right: calc(1.1rem + 52px + 0.6rem);
+    }
+
     .mobile-menu.open .mobile-menu-content {
       transform: translateY(0);
+    }
+  }
+
+  /* En portrait, le coin est pris par le texte : la langue se choisit sous les
+     boutons de l’accueil et dans le menu. */
+  @media (max-width: 640px) {
+    header > :global(.lang-corner) {
+      display: none;
     }
   }
 </style>

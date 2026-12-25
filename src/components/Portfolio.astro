@@ -1,10 +1,13 @@
 ---
 import { Image } from 'astro:assets';
 import Close from './Close.astro';
+import { useLocale } from '../lib/i18n.js';
 import { getPortfolioProjects } from '../lib/portfolio.js';
 
+const { locale, t, projectPath, categoryLabel } = useLocale(Astro.url);
+
 const yearsExperience = Math.max(0, new Date().getFullYear() - 2017);
-const projects = await getPortfolioProjects();
+const projects = await getPortfolioProjects(locale);
 const aiCategory = 'Agents IA';
 const isAiProject = (project: { category: string }) =>
   project.category === aiCategory;
@@ -22,8 +25,9 @@ const featuredIds = new Set(featuredProjects.map((project) => project.id));
 const archiveProjects = projects.filter(
   (project) => !featuredIds.has(project.id),
 );
+const allCategories = 'Tous';
 const categories = [
-  'Tous',
+  allCategories,
   ...new Set(projects.map((project) => project.category)),
 ];
 
@@ -56,37 +60,58 @@ const getProjectYear = (project: { date: string }) =>
     <header class="portfolio-intro">
       <p class="intro-kicker">Portfolio / 01</p>
       <div class="intro-grid">
-        <h2>Des agents IA,<br />au service de <span>vrais produits.</span></h2>
+        <h2>
+          {t('Des agents IA,', 'AI agents,')}<br />{
+            t('au service de', 'building')
+          }{' '}<span>{t('vrais produits.', 'real products.')}</span>
+        </h2>
         <div class="intro-copy">
           <p>
-            Mes projets récents sont développés avec des agents IA : un logiciel
-            de gestion, et ce site dont le code est public. Les sites sur mesure
-            de mes années web complètent la liste.
+            {
+              t(
+                'Mes projets récents sont développés avec des agents IA : un logiciel de gestion, et ce site dont le code est public. Les sites sur mesure de mes années web complètent la liste.',
+                'My recent projects are built with AI agents: business management software, and this website, whose code is public. The custom websites of my earlier years complete the list.',
+              )
+            }
           </p>
           <a href="#selected-work" class="intro-link">
-            Découvrir les projets <span aria-hidden="true">↓</span>
+            {t('Découvrir les projets', 'Discover the projects')}{' '}
+            <span aria-hidden="true">↓</span>
           </a>
         </div>
       </div>
 
-      <dl class="portfolio-metrics" aria-label="Chiffres clés du portfolio">
+      <dl
+        class="portfolio-metrics"
+        aria-label={t('Chiffres clés du portfolio', 'Portfolio key figures')}
+      >
         <div>
           <dt>{projects.length}</dt>
-          <dd>projets sélectionnés</dd>
+          <dd>{t('projets sélectionnés', 'selected projects')}</dd>
         </div>
         <div>
           <dt>{yearsExperience}+</dt>
-          <dd>années d’expérience</dd>
+          <dd>{t('années d’expérience', 'years of experience')}</dd>
         </div>
         <div>
           <dt>{projects.filter(isAiProject).length}</dt>
-          <dd>projets menés avec des agents IA</dd>
+          <dd>
+            {
+              t(
+                'projets menés avec des agents IA',
+                'projects built with AI agents',
+              )
+            }
+          </dd>
         </div>
       </dl>
     </header>
 
-    <nav class="filter-bar" aria-label="Filtrer les projets">
-      <span class="filter-label">Explorer</span>
+    <nav
+      class="filter-bar"
+      aria-label={t('Filtrer les projets', 'Filter the projects')}
+    >
+      <span class="filter-label">{t('Explorer', 'Explore')}</span>
       <div class="filter-chips">
         {
           categories.map((category, index) => (
@@ -96,13 +121,15 @@ const getProjectYear = (project: { date: string }) =>
               data-filter={category}
               aria-pressed={index === 0}
             >
-              {category}
+              {category === allCategories
+                ? t(allCategories, 'All')
+                : categoryLabel(category)}
             </button>
           ))
         }
       </div>
       <p class="filter-status" aria-live="polite">
-        {projects.length} projets affichés
+        {`${projects.length} ${t('projets affichés', 'projects shown')}`}
       </p>
     </nav>
 
@@ -113,10 +140,16 @@ const getProjectYear = (project: { date: string }) =>
     >
       <header class="group-heading">
         <div>
-          <p class="group-kicker">Sélection</p>
-          <h3 id="selected-work-title">Projets à la une</h3>
+          <p class="group-kicker">{t('Sélection', 'Selection')}</p>
+          <h3 id="selected-work-title">
+            {t('Projets à la une', 'Featured projects')}
+          </h3>
         </div>
-        <span>{String(featuredProjects.length).padStart(2, '0')} études</span>
+        <span
+          >{
+            `${String(featuredProjects.length).padStart(2, '0')} ${t('études', 'projects')}`
+          }</span
+        >
       </header>
 
       <div class="featured-list">
@@ -148,7 +181,7 @@ const getProjectYear = (project: { date: string }) =>
 
               <div class="featured-copy">
                 <div class="project-overline">
-                  <span>{project.category}</span>
+                  <span>{categoryLabel(project.category)}</span>
                   <span>{getProjectYear(project)}</span>
                 </div>
                 <h4>{project.title}</h4>
@@ -160,13 +193,13 @@ const getProjectYear = (project: { date: string }) =>
                   <span>Impact</span>
                   {project.results[0] ||
                     (project.status === 'online'
-                      ? 'Projet actuellement en ligne'
-                      : 'Projet archivé')}
+                      ? t('Projet actuellement en ligne', 'Currently online')
+                      : t('Projet archivé', 'Archived project'))}
                 </p>
 
                 <dl class="project-meta">
                   <div>
-                    <dt>Rôle</dt>
+                    <dt>{t('Rôle', 'Role')}</dt>
                     <dd>{project.role || project.creation}</dd>
                   </div>
                   {project.logos.length > 0 && (
@@ -178,8 +211,9 @@ const getProjectYear = (project: { date: string }) =>
                 </dl>
 
                 <div class="project-actions">
-                  <a href={`/projets/${project.id}/`} class="case-link">
-                    Voir l’étude de cas <span aria-hidden="true">→</span>
+                  <a href={projectPath(project.id)} class="case-link">
+                    {t('Voir l’étude de cas', 'View the case study')}{' '}
+                    <span aria-hidden="true">→</span>
                   </a>
                   <div class="external-links">
                     <a
@@ -187,7 +221,7 @@ const getProjectYear = (project: { date: string }) =>
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Site <span aria-hidden="true">↗</span>
+                      {t('Site', 'Website')} <span aria-hidden="true">↗</span>
                     </a>
                     {project.github && (
                       <a
@@ -214,9 +248,15 @@ const getProjectYear = (project: { date: string }) =>
       <header class="group-heading">
         <div>
           <p class="group-kicker">Index</p>
-          <h3 id="archive-work-title">Tous les projets</h3>
+          <h3 id="archive-work-title">
+            {t('Tous les projets', 'All projects')}
+          </h3>
         </div>
-        <span>{String(archiveProjects.length).padStart(2, '0')} projets</span>
+        <span
+          >{
+            `${String(archiveProjects.length).padStart(2, '0')} ${t('projets', 'projects')}`
+          }</span
+        >
       </header>
 
       <div class="archive-layout">
@@ -230,7 +270,7 @@ const getProjectYear = (project: { date: string }) =>
                 data-category={project.category}
               >
                 <a
-                  href={`/projets/${project.id}/`}
+                  href={projectPath(project.id)}
                   class="archive-link"
                   data-preview-target={project.id}
                 >
@@ -255,7 +295,9 @@ const getProjectYear = (project: { date: string }) =>
                     <strong>{project.title}</strong>
                     <small>{project.creation}</small>
                   </span>
-                  <span class="archive-category">{project.category}</span>
+                  <span class="archive-category">
+                    {categoryLabel(project.category)}
+                  </span>
                   <span class="archive-year">{getProjectYear(project)}</span>
                   <span class="archive-arrow" aria-hidden="true">
                     ↗
@@ -294,16 +336,26 @@ const getProjectYear = (project: { date: string }) =>
     </section>
 
     <section class="portfolio-cta" data-reveal>
-      <p class="group-kicker">Un projet en tête ?</p>
+      <p class="group-kicker">
+        {t('Un projet en tête ?', 'A project in mind?')}
+      </p>
       <div>
-        <h3>Construisons quelque chose de clair et durable.</h3>
+        <h3>
+          {
+            t(
+              'Construisons quelque chose de clair et durable.',
+              'Let’s build something clear and lasting.',
+            )
+          }
+        </h3>
         <button
           type="button"
           class="cta-link popup-trigger"
           data-open-popup="call-popup"
           aria-haspopup="dialog"
         >
-          Démarrer une conversation <span aria-hidden="true">→</span>
+          {t('Démarrer une conversation', 'Start a conversation')}{' '}
+          <span aria-hidden="true">→</span>
         </button>
       </div>
     </section>
@@ -353,7 +405,11 @@ const getProjectYear = (project: { date: string }) =>
       });
 
       if (status) {
-        status.textContent = `${visibleCount} projet${visibleCount > 1 ? 's' : ''} affiché${visibleCount > 1 ? 's' : ''}`;
+        const plural = visibleCount > 1 ? 's' : '';
+        status.textContent =
+          document.documentElement.lang === 'en'
+            ? `${visibleCount} project${plural} shown`
+            : `${visibleCount} projet${plural} affiché${plural}`;
       }
 
       // Rejoue l'apparition liquide des projets qui restent affichés.

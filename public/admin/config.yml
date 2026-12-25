@@ -135,3 +135,56 @@ collections:
         pattern:
           - '^https?://.+'
           - Saisissez une URL commençant par http:// ou https://
+      - label: Version anglaise
+        name: en
+        widget: object
+        required: false
+        collapsed: true
+        hint: Textes de la page anglaise. Un champ vide reprend le texte français.
+        fields:
+          - { label: Titre, name: title, widget: string, required: false }
+          - {
+              label: Texte alternatif de l’image,
+              name: alt,
+              widget: string,
+              required: false,
+            }
+          - {
+              label: Description de la réalisation,
+              name: creation,
+              widget: text,
+              required: false,
+            }
+          - {
+              label: Résumé de l’étude de cas,
+              name: summary,
+              widget: text,
+              required: false,
+            }
+          - { label: Mon rôle, name: role, widget: string, required: false }
+          - {
+              label: Problématique,
+              name: challenge,
+              widget: text,
+              required: false,
+            }
+          - {
+              label: Solution apportée,
+              name: solution,
+              widget: text,
+              required: false,
+            }
+          - label: Workflow (étapes)
+            name: workflow
+            widget: list
+            required: false
+            fields:
+              - { label: Titre, name: title, widget: string }
+              - { label: Texte, name: text, widget: text }
+          - { label: Résultats, name: results, widget: list, required: false }
+          - {
+              label: Témoignage,
+              name: testimonial,
+              widget: text,
+              required: false,
+            }

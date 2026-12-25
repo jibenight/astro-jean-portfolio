@@ -1,0 +1,347 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from './Header.astro';
+import Home from './Home.astro';
+import About from './About.astro';
+import Portfolio from './Portfolio.astro';
+import Skills from './Skills.astro';
+import Contact from './Contact.astro';
+import { homePaths } from '../lib/i18n.js';
+
+// Page principale, commune à / et à /en/.
+---
+
+<Layout alternates={homePaths}>
+  <!-- Header -->
+  <div id="header-wrapper" class="panel active" aria-hidden="false">
+    <Header />
+  </div>
+
+  <main id="site-content">
+    <!-- Home -->
+    <div id="home-wrapper" class="panel active" aria-hidden="false">
+      <Home />
+    </div>
+
+    <!-- Autres sections (hidden) -->
+    <div id="about-wrapper" class="panel hidden" aria-hidden="true" inert>
+      <About />
+    </div>
+    <div id="contact-wrapper" class="panel hidden" aria-hidden="true" inert>
+      <Contact />
+    </div>
+    <div id="skills-wrapper" class="panel hidden" aria-hidden="true" inert>
+      <Skills />
+    </div>
+    <div id="portfolio-wrapper" class="panel hidden" aria-hidden="true" inert>
+      <Portfolio />
+    </div>
+  </main>
+
+  <!-- Script principal -->
+  <script is:inline>
+    const headerEl = document.getElementById('header-wrapper');
+    const homeEl = document.getElementById('home-wrapper');
+    const sections = {
+      about: document.getElementById('about-wrapper'),
+      contact: document.getElementById('contact-wrapper'),
+      skills: document.getElementById('skills-wrapper'),
+      portfolio: document.getElementById('portfolio-wrapper'),
+    };
+    const sectionTitles =
+      document.documentElement.lang === 'en'
+        ? {
+            about: 'About',
+            contact: 'Contact',
+            skills: 'Skills',
+            portfolio: 'Portfolio',
+          }
+        : {
+            about: 'À propos',
+            contact: 'Contact',
+            skills: 'Compétences',
+            portfolio: 'Portfolio',
+          };
+    const homeTitle = document.title;
+    const desktopDirections = {
+      about: 'down',
+      contact: 'left',
+      skills: 'up',
+      portfolio: 'right',
+    };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeSection = null;
+
+    /* Visiteur venu de la version immersive (/univers/) : elle a noté l'étape
+       qu'il a quittée. Fermer une rubrique l'y ramène, au lieu d'afficher
+       l'accueil classique. La note est oubliée dès qu'il voit cet accueil. */
+    const immersiveKey = 'univers-retour';
+
+    function forgetImmersiveReturn() {
+      try {
+        sessionStorage.removeItem(immersiveKey);
+      } catch {
+        /* Stockage indisponible : rien à oublier. */
+      }
+    }
+
+    function returnToImmersive() {
+      let stage = null;
+      try {
+        stage = sessionStorage.getItem(immersiveKey);
+      } catch {
+        return false;
+      }
+      if (!stage || !sections[stage]) return false;
+      forgetImmersiveReturn();
+      // La rubrique quitte l'historique : « Précédent » ne la rouvre pas.
+      location.replace(`/univers/#${stage}`);
+      return true;
+    }
+
+    function setInteractive(el, enabled) {
+      if (!el) return;
+      el.setAttribute('aria-hidden', String(!enabled));
+      if (enabled) el.removeAttribute('inert');
+      else el.setAttribute('inert', '');
+    }
+
+    function updateVideos(el, shouldPlay) {
+      if (!el) return;
+      el.querySelectorAll('video').forEach((video) => {
+        if (shouldPlay && !reducedMotion.matches) video.play().catch(() => {});
+        else video.pause();
+      });
+    }
+
+    // Animation en cours de chaque panneau, pour pouvoir l'interrompre.
+    const runningAnimations = new Map();
+
+    function cancelAnimation(el) {
+      runningAnimations.get(el)?.();
+    }
+
+    function animatePanel(el, animClass, onDone) {
+      cancelAnimation(el);
+      if (reducedMotion.matches) {
+        onDone();
+        return;
+      }
+
+      const cleanUp = () => {
+        window.clearTimeout(timer);
+        el.removeEventListener('animationend', onAnimationEnd);
+        el.classList.remove(animClass);
+        runningAnimations.delete(el);
+      };
+      const finish = () => {
+        cleanUp();
+        onDone();
+      };
+      // Les animations des éléments enfants remontent aussi jusqu'au panneau :
+      // seule la sienne marque la fin du glissement.
+      const onAnimationEnd = (event) => {
+        if (event.target === el) finish();
+      };
+
+      const timer = window.setTimeout(finish, 800);
+      el.addEventListener('animationend', onAnimationEnd);
+      runningAnimations.set(el, cleanUp);
+      void el.offsetWidth;
+      el.classList.add(animClass);
+    }
+
+    /* Même seuil que le menu hamburger (Header.astro) : téléphone en
+       portrait ou en paysage. */
+    function isSmallScreen() {
+      return window.matchMedia('(max-width: 768px), (max-height: 520px)')
+        .matches;
+    }
+
+    function directionFor(sectionId) {
+      return isSmallScreen() ? 'up' : desktopDirections[sectionId];
+    }
+
+    function openSection(
+      sectionId,
+      { updateHistory = true, moveFocus = true } = {},
+    ) {
+      const section = sections[sectionId];
+      if (!section || activeSection === sectionId) return;
+
+      if (activeSection && sections[activeSection]) {
+        const previous = sections[activeSection];
+        cancelAnimation(previous);
+        previous.className = 'panel hidden';
+        setInteractive(previous, false);
+        updateVideos(previous, false);
+      }
+
+      activeSection = sectionId;
+      const direction = directionFor(sectionId);
+      updateVideos(homeEl, false);
+      slideIn(section, direction, () => {
+        updateVideos(section, true);
+        section.dispatchEvent(new CustomEvent('panel:open'));
+        if (!moveFocus) return;
+        const heading = section.querySelector('h2');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      });
+      slideOut(headerEl, direction);
+      slideOut(homeEl, direction);
+      document.title = `${sectionTitles[sectionId]} — Jean Nguyen`;
+
+      document.querySelectorAll('[data-target]').forEach((item) => {
+        if (item.getAttribute('data-target') === sectionId) {
+          item.setAttribute('aria-current', 'page');
+        } else {
+          item.removeAttribute('aria-current');
+        }
+      });
+
+      if (updateHistory) {
+        history.pushState({ section: sectionId }, '', `#${sectionId}`);
+      }
+    }
+
+    window.closeSection = function (sectionId, { updateHistory = true } = {}) {
+      if (!sections[sectionId]) return;
+      if (updateHistory && returnToImmersive()) return;
+      const isMobile = isSmallScreen();
+      const opposite = { down: 'up', up: 'down', left: 'right', right: 'left' };
+      const direction = isMobile
+        ? 'down'
+        : opposite[desktopDirections[sectionId]];
+      updateVideos(sections[sectionId], false);
+      slideOut(sections[sectionId], direction);
+      slideIn(headerEl, direction);
+      slideIn(homeEl, direction, () => {
+        updateVideos(homeEl, true);
+        document.querySelector('.nav-item')?.focus();
+      });
+      activeSection = null;
+      document.title = homeTitle;
+      document
+        .querySelectorAll('[data-target]')
+        .forEach((item) => item.removeAttribute('aria-current'));
+      if (updateHistory) {
+        history.pushState({}, '', `${location.pathname}${location.search}`);
+      }
+    };
+
+    function slideIn(el, direction, onDone) {
+      if (!el) return;
+      el.classList.remove('hidden');
+      setInteractive(el, true);
+      const animClass = {
+        down: 'slide-in-down',
+        up: 'slide-in-up',
+        left: 'slide-in-left',
+        right: 'slide-in-right',
+      }[direction];
+      animatePanel(el, animClass, () => {
+        el.classList.add('active');
+        onDone?.();
+      });
+    }
+
+    function slideOut(el, direction) {
+      if (!el) return;
+      el.classList.remove('active');
+
+      const animClass = {
+        down: 'slide-out-down',
+        up: 'slide-out-up',
+        left: 'slide-out-left',
+        right: 'slide-out-right',
+      }[direction];
+      animatePanel(el, animClass, () => {
+        el.classList.add('hidden');
+        setInteractive(el, false);
+      });
+    }
+
+    // Une ancre peut désigner un panneau, ou un élément à l'intérieur de l'un
+    // d'eux (#selected-work dans le portfolio).
+    function sectionIdFor(hash) {
+      if (sections[hash]) return hash;
+      const target = hash ? document.getElementById(hash) : null;
+      if (!target) return undefined;
+      return Object.keys(sections).find((id) => sections[id].contains(target));
+    }
+
+    function syncFromLocation({ moveFocus = false } = {}) {
+      const hash = location.hash.slice(1);
+      const sectionId = sectionIdFor(hash);
+      if (sectionId) {
+        const section = sections[sectionId];
+        const alreadyOpen = activeSection === sectionId;
+        openSection(sectionId, { updateHistory: false, moveFocus });
+        if (hash !== sectionId) {
+          const scrollToTarget = () =>
+            document.getElementById(hash)?.scrollIntoView();
+          // Pendant le glissement, le panneau est encore hors de l'écran.
+          if (alreadyOpen) scrollToTarget();
+          else
+            section.addEventListener('panel:open', scrollToTarget, {
+              once: true,
+            });
+        }
+      } else {
+        // L'accueil classique est affiché : plus de retour vers la 3D.
+        forgetImmersiveReturn();
+        if (activeSection) {
+          window.closeSection(activeSection, { updateHistory: false });
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-target]').forEach((item) => {
+      item.addEventListener('click', (event) => {
+        event.preventDefault();
+        const targetId = item.getAttribute('data-target');
+        if (targetId) openSection(targetId);
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && activeSection)
+        window.closeSection(activeSection);
+    });
+    window.addEventListener('popstate', () =>
+      syncFromLocation({ moveFocus: true }),
+    );
+    reducedMotion.addEventListener('change', () => {
+      updateVideos(homeEl, !activeSection);
+      Object.entries(sections).forEach(([id, section]) =>
+        updateVideos(section, id === activeSection),
+      );
+    });
+    syncFromLocation();
+    updateVideos(homeEl, true);
+  </script>
+</Layout>
+
+<style is:global>
+  /* Les panneaux glissent hors de l'écran : sans cela, la page deviendrait
+     défilable pendant les transitions. */
+  html {
+    overflow: hidden;
+  }
+
+  #header-wrapper {
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  #header-wrapper .nav-item,
+  #header-wrapper .menu-toggle,
+  #header-wrapper .mobile-link,
+  #header-wrapper .lang-corner,
+  #header-wrapper .mobile-menu.open {
+    pointer-events: auto;
+  }
+</style>

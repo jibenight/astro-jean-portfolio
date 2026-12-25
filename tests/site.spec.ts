@@ -252,7 +252,7 @@ test('expose le profil en Markdown pour les agents IA', async ({
   expect(indexText).toContain('https://jean-nguyen.dev/en/llms.txt');
   // Les deux langues décrivent les mêmes projets, étapes et résultats.
   const structure = (text: string) => ({
-    projets: new Set(text.match(/\/projets\/[\w-]+\//g)).size,
+    projets: new Set(text.match(/\/(?:projets|projects)\/[\w-]+\//g)).size,
     etudes: text.match(/^### /gm)?.length,
     etapes: text.match(/^\d+\. \*\*/gm)?.length,
     puces: text.match(/^- /gm)?.length,
@@ -276,11 +276,8 @@ test('expose le profil en Markdown pour les agents IA', async ({
   // décrivent la même personne.
   await page.goto('/');
   await expect(
-    page.locator('link[rel="alternate"][type="text/markdown"]:not([hreflang])'),
+    page.locator('link[rel="alternate"][type="text/markdown"]'),
   ).toHaveAttribute('href', '/llms-full.txt');
-  await expect(
-    page.locator('link[rel="alternate"][type="text/markdown"][hreflang="en"]'),
-  ).toHaveAttribute('href', '/en/llms.txt');
   const person = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent()) ??
       '{}',
@@ -396,6 +393,17 @@ test('filtre le portfolio et conserve son accessibilité', async ({ page }) => {
     }),
   ).toBeVisible();
 
+  const featuredImage = page.locator('.featured-visual img').first();
+  // L’image est chargée à la demande, et le filtre la masque ensuite : sans
+  // cette attente, sa taille peut encore valoir zéro.
+  await featuredImage.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      featuredImage.evaluate(
+        (image) => (image as HTMLImageElement).naturalWidth,
+      ),
+    )
+    .toBeGreaterThan(0);
   const wordpressFilter = page.getByRole('button', {
     name: 'WordPress',
     exact: true,
@@ -417,7 +425,6 @@ test('filtre le portfolio et conserve son accessibilité', async ({ page }) => {
     )
     .toBe(true);
 
-  const featuredImage = page.locator('.featured-visual img').first();
   const featuredMedia = await featuredImage.evaluate((image) => {
     const element = image as HTMLImageElement;
 
@@ -685,4 +692,177 @@ test('ne présente aucune violation d’accessibilité grave', async ({ page }) 
   );
 
   expect(severeViolations).toEqual([]);
+});
+
+test('propose le site en anglais, page par page', async ({ page, request }) => {
+  // Sans le fondu entre pages : voir AGENTS.md, « Headless Chromium ».
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('.lang-corner').getByRole('link', { name: 'EN' }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle(
+    'Jean Nguyen — AI-Driven Software Development Specialist',
+  );
+  await expect(
+    page.getByRole('heading', { level: 1, name: /I build software/ }),
+  ).toBeVisible();
+  await expect(
+    page.locator('#home').getByRole('link', { name: 'Download my CV' }),
+  ).toHaveAttribute('href', '/CV-Jean-Nguyen-EN.pdf');
+  await expect(
+    page.locator('link[rel="alternate"][type="text/markdown"]'),
+  ).toHaveAttribute('href', '/en/llms.txt');
+
+  // La navigation et les titres suivent la langue.
+  await page.getByRole('button', { name: 'About me' }).click();
+  await expect(page).toHaveTitle('About — Jean Nguyen');
+  await expect(
+    page.getByRole('button', { name: 'Close this section' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveTitle(
+    'Jean Nguyen — AI-Driven Software Development Specialist',
+  );
+
+  // Le filtre et l’étude de cas restent en anglais.
+  await page.goto('/en/#portfolio');
+  await page.getByRole('button', { name: 'AI agents', exact: true }).click();
+  await expect(page.locator('.filter-status')).toHaveText('2 projects shown');
+  await page
+    .getByRole('link', { name: /View the case study/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/en\/projects\/sensaas\/$/);
+  await expect(
+    page.getByRole('heading', { name: 'A plan approved before the code' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Back to the portfolio' }),
+  ).toHaveAttribute('href', '/en/#portfolio');
+
+  // Le sélecteur mène à la même étude de cas dans l’autre langue.
+  await page.getByRole('link', { name: 'FR — Version française' }).click();
+  await expect(page).toHaveURL(/\/projets\/sensaas\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+
+  // Chaque page annonce aux moteurs de recherche ses deux versions.
+  for (const [french, english] of [
+    ['/', '/en/'],
+    ['/projets/sensaas/', '/en/projects/sensaas/'],
+  ]) {
+    for (const url of [french, english]) {
+      await page.goto(url);
+      const alternate = (language: string) =>
+        page.locator(`link[rel="alternate"][hreflang="${language}"]`);
+      await expect(alternate('fr')).toHaveAttribute(
+        'href',
+        `https://jean-nguyen.dev${french}`,
+      );
+      await expect(alternate('en')).toHaveAttribute(
+        'href',
+        `https://jean-nguyen.dev${english}`,
+      );
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        `https://jean-nguyen.dev${url}`,
+      );
+    }
+  }
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('https://jean-nguyen.dev/en/</loc>');
+  expect(sitemap).toContain('/en/projects/sensaas/');
+});
+
+test('tient en anglais sur un téléphone, sans défaut d’accessibilité', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/en/');
+  const home = page.locator('#home');
+  await expect(
+    home.getByRole('link', { name: 'Version française' }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(home.locator('.kpis span').last()).toBeInViewport({ ratio: 1 });
+
+  // Le menu propose aussi le choix de la langue.
+  await page.getByRole('button', { name: 'Open the menu' }).click();
+  await expect(
+    page.locator('.lang-menu').getByRole('link', { name: /Version française/ }),
+  ).toBeVisible();
+
+  for (const id of ['home', 'about', 'skills', 'portfolio', 'contact']) {
+    await page.goto('/design-system/');
+    await page.goto(id === 'home' ? '/en/' : `/en/#${id}`);
+    const section = page.locator(`#${id}`);
+    await expect(section).toBeVisible();
+    expect(
+      await section.evaluate((el) => el.scrollWidth > el.clientWidth + 1),
+      `débordement horizontal dans #${id}`,
+    ).toBe(false);
+    // Aucun texte français oublié : ces mots n’existent pas en anglais.
+    const text = (await section.innerText()).replace(
+      /Version française|CV en français|Îlot des arts/gi,
+      '',
+    );
+    expect(text).not.toMatch(
+      /(?<![\p{L}’])(?:avec|les|des|une|pour|dans|projets|développement)(?!\p{L})/iu,
+    );
+
+    const results = await new AxeBuilder({ page })
+      .include(`#${id}`)
+      .withTags(['wcag2a', 'wcag2aa'])
+      .analyze();
+    expect(
+      results.violations.filter(({ impact }) =>
+        ['critical', 'serious'].includes(impact ?? ''),
+      ),
+    ).toEqual([]);
+  }
+});
+
+test('envoie le formulaire anglais et traduit les erreurs', async ({
+  page,
+}) => {
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.abort(),
+  );
+  // Aucun message ne part : l’API est simulée.
+  let status = 429;
+  let sent: Record<string, string> = {};
+  await page.route('**/api/contact', (route) => {
+    if (route.request().method() === 'POST') {
+      sent = route.request().postDataJSON();
+    }
+    return route.fulfill({
+      status,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': '*',
+      },
+      json: status === 200 ? { status: 'ok' } : { error: 'Erreur française.' },
+    });
+  });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/#contact');
+  await page.getByLabel('Full name').fill('Test Person');
+  await page.locator('#contact input[name="email"]').fill('test@example.com');
+  await page.getByLabel('Project type').selectOption('Web application');
+  await page.locator('#contact textarea').fill('A short test message.');
+  const send = page.getByRole('button', { name: 'Send the message' });
+
+  await send.click();
+  await expect(page.locator('#contact-status')).toHaveText(
+    'Too many messages sent. Please try again in a minute.',
+  );
+  // L’API n’accepte que les types de projet en français.
+  expect(sent.projectType).toBe('Application web');
+
+  status = 200;
+  await send.click();
+  await expect(page.locator('#contact-status')).toHaveText(
+    'Message sent, thank you!',
+  );
 });

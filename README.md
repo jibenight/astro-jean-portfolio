@@ -18,7 +18,8 @@ Les cinq règles à connaître avant de toucher au code :
    sans l’accord explicite de Jean, à chaque fois.
 2. **Le design appartient à Jean.** Panneaux plein écran, vidéo d’accueil et
    animations « liquid glass » sont à conserver. Pas de refonte sans demande.
-3. **Tous les textes de l’interface sont en français.**
+3. **Chaque texte existe en français et en anglais**, côte à côte dans le même
+   composant : `t('français', 'English')`.
 4. **Le dépôt est public.** Aucun secret, et aucune information interne sur un
    employeur ou un client : seulement ce que leur site public affiche déjà.
 5. **Un changement n’est terminé qu’une fois vérifié** : `npm run validate`,
@@ -37,24 +38,25 @@ Les cinq règles à connaître avant de toucher au code :
 
 ### Où intervenir
 
-| Pour changer…                             | Fichier                                             |
-| ----------------------------------------- | --------------------------------------------------- |
-| Le texte d’un écran                       | `src/components/<Écran>.astro`                      |
-| Un projet du portfolio                    | `src/content/portfolio/<projet>.md`                 |
-| Les champs d’un projet                    | `src/content.config.ts` + `public/admin/config.yml` |
-| L’ordre et les catégories des projets     | `src/lib/portfolio.js`, `Portfolio.astro`           |
-| La page d’un projet                       | `src/pages/projets/[slug].astro`                    |
-| La navigation entre panneaux              | `src/pages/index.astro` (script en bas de page)     |
-| Le menu et le bouton de menu              | `src/components/Header.astro`                       |
-| Les couleurs, espacements, typographies   | `src/styles/tokens.css`                             |
-| Les boutons, badges, classes `.ui-*`      | `src/styles/primitives.css`, `src/components/ui/`   |
-| Les animations                            | `src/styles/liquid.css`, `Layout.astro`             |
-| Le titre, la description, les données SEO | `src/layouts/Layout.astro`                          |
-| Le CV (français, anglais)                 | `scripts/cv/`, puis `npm run cv`                    |
-| Le profil lu par les agents IA            | `src/lib/profil-ia.js`, `profil-ia-en.js`           |
-| Le formulaire de contact                  | `Contact.astro`, `src/lib/contact.js`               |
-| L’envoi des messages en production        | `worker/index.js`, `wrangler.jsonc`                 |
-| Les règles du projet                      | `AGENTS.md`                                         |
+| Pour changer…                             | Fichier                                              |
+| ----------------------------------------- | ---------------------------------------------------- |
+| Le texte d’un écran                       | `src/components/<Écran>.astro`                       |
+| Un projet du portfolio                    | `src/content/portfolio/<projet>.md` (anglais : `en`) |
+| Les champs d’un projet                    | `src/content.config.ts` + `public/admin/config.yml`  |
+| L’ordre et les catégories des projets     | `src/lib/portfolio.js`, `Portfolio.astro`            |
+| La page d’un projet                       | `src/components/CaseStudy.astro`                     |
+| La navigation entre panneaux              | `src/components/Site.astro` (script en bas de page)  |
+| Le choix de la langue                     | `src/lib/i18n.js`, `LanguageSwitch.astro`            |
+| Le menu et le bouton de menu              | `src/components/Header.astro`                        |
+| Les couleurs, espacements, typographies   | `src/styles/tokens.css`                              |
+| Les boutons, badges, classes `.ui-*`      | `src/styles/primitives.css`, `src/components/ui/`    |
+| Les animations                            | `src/styles/liquid.css`, `Layout.astro`              |
+| Le titre, la description, les données SEO | `src/layouts/Layout.astro`                           |
+| Le CV (français, anglais)                 | `scripts/cv/`, puis `npm run cv`                     |
+| Le profil lu par les agents IA            | `src/lib/profil-ia.js`, `profil-ia-en.js`            |
+| Le formulaire de contact                  | `Contact.astro`, `src/lib/contact.js`                |
+| L’envoi des messages en production        | `worker/index.js`, `wrangler.jsonc`                  |
+| Les règles du projet                      | `AGENTS.md`                                          |
 
 ## Technologies
 
@@ -103,14 +105,18 @@ tests de l’API et du Worker, build, puis simulation de déploiement Cloudflare
 ```text
 src/
   pages/
-    index.astro            Page principale et navigation entre panneaux
+    index.astro            Page principale
     projets/[slug].astro   Une page par projet
+    en/                    Les mêmes pages en anglais, et le profil pour les IA
     design-system.astro    Référence vivante des composants et des animations
     univers.astro          Version immersive en 3D
     llms.txt.ts, llms-full.txt.ts   Profil en Markdown pour les agents IA
     mentions-legales.astro, 404.astro, sitemap.xml.ts
   components/
     Home, About, Portfolio, Skills, Contact   Un fichier par écran
+    Site.astro             Page principale et navigation entre panneaux
+    CaseStudy.astro        Page d’un projet
+    LanguageSwitch.astro   Choix de la langue
     Header.astro           Navigation et menu mobile
     Close.astro            Bouton de fermeture d’un panneau
     CallPopup.astro        Fenêtre de contact rapide
@@ -121,6 +127,7 @@ src/
   lib/
     contact.js             Validation et contenu des e-mails (partagé)
     portfolio.js           Chargement, tri et catégories des projets
+    i18n.js                Langue de la page, textes et adresses
 worker/index.js            Worker Cloudflare (production)
 server.js                  API Express (développement et secours)
 scripts/                   Génération du CV, garde-fou Turnstile

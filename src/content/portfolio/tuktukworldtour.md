@@ -8,4 +8,7 @@ logos: ['ghost', 'handlebars']
 featured: true
 github: 'https://github.com/jibenight/Ghost-theme-tuktuk'
 href: 'https://tuktukworldtour.com/'
+en:
+  alt: 'Tuk-tuk website'
+  creation: 'Complete build — custom theme for the self-hosted Ghost CMS'
 ---

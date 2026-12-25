@@ -1,0 +1,95 @@
+---
+import { homePaths, useLocale } from '../lib/i18n.js';
+
+export interface Props {
+  /** La même page dans chaque langue. */
+  paths?: { fr: string; en: string };
+  class?: string;
+}
+
+const { paths = homePaths, class: className = '' } = Astro.props;
+const { locale, t } = useLocale(Astro.url);
+const languages = [
+  { code: 'fr', short: 'FR', name: 'Version française' },
+  { code: 'en', short: 'EN', name: 'English version' },
+] as const;
+---
+
+<div
+  class={`lang-switch ${className}`.trim()}
+  role="group"
+  aria-label={t('Langue du site', 'Site language')}
+>
+  {
+    languages.map(({ code, short, name }) =>
+      code === locale ? (
+        <span class="lang-current" aria-current="true">
+          {short}
+        </span>
+      ) : (
+        <a
+          href={paths[code]}
+          lang={code}
+          hreflang={code}
+          aria-label={`${short} — ${name}`}
+        >
+          {short}
+        </a>
+      ),
+    )
+  }
+</div>
+
+<style>
+  /* Une petite capsule de verre, de la même famille que le bouton du menu. */
+  .lang-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: var(--radius-pill);
+    background: rgba(7, 17, 31, 0.5);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    color: var(--color-neutral-0);
+    font-size: var(--font-size-xs);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  .lang-switch > * {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    min-height: 32px;
+    border-radius: var(--radius-pill);
+  }
+
+  .lang-current {
+    color: var(--color-neutral-950);
+    background: var(--color-brand-300);
+  }
+
+  .lang-switch a {
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      scale var(--duration-liquid) var(--ease-liquid);
+  }
+
+  .lang-switch a:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .lang-switch a:active {
+    scale: 0.9;
+  }
+
+  @media (max-width: 768px), (max-height: 520px) {
+    .lang-switch > * {
+      min-width: 48px;
+      min-height: 44px;
+    }
+  }
+</style>

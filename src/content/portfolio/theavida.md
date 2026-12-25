@@ -6,4 +6,7 @@ creation: 'Réalisation à 100%'
 date: '2019-11-15'
 logos: ['wordpress']
 href: 'https://www.theavida.com'
+en:
+  alt: 'Two performers on a dark stage'
+  creation: 'Complete build'
 ---

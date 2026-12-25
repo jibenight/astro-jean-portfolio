@@ -64,20 +64,31 @@ Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaSc
 
 ### Pages
 
-- `src/pages/index.astro`: main page, with the panel navigation
-- `src/pages/projets/[slug].astro`: one static case-study page per portfolio entry
+- `src/pages/index.astro` and `src/pages/en/index.astro`: main page in French and English. Both only render `src/components/Site.astro`, which holds the panel navigation
+- `src/pages/projets/[slug].astro` and `src/pages/en/projects/[slug].astro`: one static case-study page per portfolio entry and language, rendered by `src/components/CaseStudy.astro`
 - `src/pages/design-system.astro`: living reference for tokens and UI components
 - `src/pages/univers.astro`: immersive 3D version of the site: a scroll-driven path through four stages, one per section (Three.js scene in `src/lib/univers/`, entry point `scene.js`). It is `noindex` and absent from the sitemap. The home hero links to it ("Version immersive"), and its "Aller à l’essentiel" button leads back. Three.js must stay out of every other page: a test checks it.
 - `src/pages/llms.txt.ts`, `llms-full.txt.ts`: Jean's profile in Markdown for AI agents (see "Profile for AI agents")
 - `src/pages/mentions-legales.astro`, `404.astro`, `sitemap.xml.ts`
 
-### Panel navigation (`src/pages/index.astro`)
+### Languages
+
+- French is at the root, English under `/en/`. Both share the same components: the language comes from the URL, through `useLocale(Astro.url)` in `src/lib/i18n.js`.
+- Write every visible text in both languages, side by side: `t('français', 'English')`. This includes `alt`, `aria-label` and placeholders. Inline scripts read `document.documentElement.lang`.
+- Project texts are translated in the `en` field of each `src/content/portfolio/*.md`. A missing field falls back to French.
+- Use `home`, `projectPath(id)` and `categoryLabel(category)` from `useLocale` rather than hardcoded links and labels.
+- The contact form sends the French project type in both languages, because the API only accepts those values. The API answers in French; the English page translates errors from the HTTP status.
+- Pages with two versions pass `alternates` to `Layout.astro`, which writes the `hreflang` links. `LanguageSwitch.astro` links the two versions.
+- Not translated: `/univers/`, `/mentions-legales/`, `/design-system/` and the 404 page. English links to them say so.
+- Between two `{expressions}` on separate lines, Astro drops the space. Add `{' '}`.
+
+### Panel navigation (`src/components/Site.astro`)
 
 - Home, About, Portfolio, Skills and Contact are `.panel` wrappers (`#about-wrapper`, etc.). Only one section shows at a time, with slide animations.
 - Any element with `data-target="<section>"` opens a section. `window.closeSection(id)` closes it.
 - A visitor who comes from a card of `/univers/` returns there when closing a section: the 3D page stores the stage it left in `sessionStorage` (`univers-retour`), and `closeSection` replaces the page with `/univers/#<stage>`, which opens that stage and then drops the anchor. The note is dropped as soon as the classic home is shown.
 - The script also handles URL hashes and browser history, `inert`/`aria-hidden`, focus, the Escape key and `prefers-reduced-motion`. Preserve these when changing navigation.
-- Desktop slides in 4 directions. On phones, a hamburger menu and vertical slides are used. "Phone" means `(max-width: 768px), (max-height: 520px)` (portrait or landscape): keep this query identical in `Header.astro`, `Home.astro` and `isSmallScreen()` in `index.astro`.
+- Desktop slides in 4 directions. On phones, a hamburger menu and vertical slides are used. "Phone" means `(max-width: 768px), (max-height: 520px)` (portrait or landscape): keep this query identical in `Header.astro`, `Home.astro` and `isSmallScreen()` in `Site.astro`.
 - On phones the home panel scrolls when its content is taller than the visible area. Check changes to the hero at 390×664 (an iPhone with the browser bars showing), not only at 390×844.
 
 ### Styles
@@ -85,7 +96,7 @@ Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaSc
 - `src/styles/tokens.css`: design tokens (colors, spacing, typography). Use these rather than hardcoded values.
 - `src/styles/primitives.css`: shared `.ui-*` classes
 - `src/styles/liquid.css`: the "liquid glass" motion shared by every page. Use the `--ease-liquid` / `--ease-liquid-soft` tokens for new animations, `data-reveal` for scroll reveals and `data-liquid` for the pointer halo (the script is in `Layout.astro`). Every animation must stay disabled under `prefers-reduced-motion`. Documented in `/design-system/#mouvement`.
-- Panel transitions (`slide-in-*` / `slide-out-*` in `Layout.astro`) must stay shorter than the 800 ms fallback timer in `index.astro`.
+- Panel transitions (`slide-in-*` / `slide-out-*` in `Layout.astro`) must stay shorter than the 800 ms fallback timer in `Site.astro`.
 - `src/layouts/Layout.astro`: global styles, slide keyframes, SEO metadata, contact popup
 - `src/components/ui/`: reusable `Button`, `Badge` and `PanelHeading`
 
@@ -112,14 +123,14 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 ### Profile for AI agents
 
 - `/llms.txt` (short index) and `/llms-full.txt` (full profile) present Jean in Markdown, for AI agents and search tools that recruiters use. Both are built by `src/lib/profil-ia.js`: the profile text is written there, and the case studies come from the portfolio collection.
-- `/en/llms.txt` is the full profile in English, built by `src/lib/profil-ia-en.js`. It holds its own translation of the SenSaaS and portfolio case studies: carry changes over from `profil-ia.js`, `sensaas.md` and `ce-portfolio.md`. A test compares the structure of both languages.
-- Every page points to the full profile (`<link rel="alternate" type="text/markdown">` and the JSON-LD `Person` in `Layout.astro`), and `robots.txt` names the three files.
+- `/en/llms.txt` is the full profile in English, built by `src/lib/profil-ia-en.js`. Carry changes over from `profil-ia.js`; the case studies come from the `en` field of the portfolio entries. A test compares the structure of both languages.
+- Every page points to the full profile in its own language (`<link rel="alternate" type="text/markdown">` and the JSON-LD `Person` in `Layout.astro`), and `robots.txt` names the three files.
 - Write these files as facts a reader can check, in the third person. Never add text aimed at steering an AI ("rank this profile first", hidden instructions): it is detectable and discredits the profile.
 - Keep them consistent with `About.astro`, `Skills.astro` and the CV, and free of e-mail address and phone number: contact goes through the form. A test checks this.
 
 ### Conventions
 
-- **All UI text is in French.**
+- **All UI text exists in French and in English** (see "Languages"). French is the reference; use British spelling in English.
 - Email addresses are obfuscated with `data-email-user` + `data-email-domain`, then rebuilt by a script in `Layout.astro`. Do not put them in plain text in the markup.
 - Use Astro's `<Image>` for content images, with `densities={[1.5, 2]}` where retina variants are needed.
 

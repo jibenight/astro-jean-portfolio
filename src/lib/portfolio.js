@@ -28,15 +28,28 @@ const getImageAsset = (imagePath) => {
 export const slugFromId = (id) =>
   id.replace(/\.md$/, '').replace(/\/index$/, '');
 
-export async function getPortfolioProjects() {
+/** Retire les champs vides, que l’administration peut enregistrer. */
+const filled = (fields = {}) =>
+  Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value?.length > 0),
+  );
+
+/**
+ * Projets triés du plus récent au plus ancien. En anglais, les textes traduits
+ * d’une fiche (champ `en`) remplacent les textes français.
+ * @param {'fr' | 'en'} [locale]
+ */
+export async function getPortfolioProjects(locale = 'fr') {
   return (await getCollection('portfolio'))
     .map((entry) => {
       const logos = normalizeLogos(entry.data.logos);
       const parsedDate = new Date(entry.data.date);
+      const { en, ...data } = entry.data;
 
       return {
         id: slugFromId(entry.id),
-        ...entry.data,
+        ...data,
+        ...(locale === 'en' ? filled(en ?? {}) : {}),
         logos,
         category: entry.data.category || categoryFromLogo(logos),
         imageAsset: getImageAsset(entry.data.image),

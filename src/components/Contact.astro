@@ -8,11 +8,28 @@ import pinIcon from '../assets/images/pin.png';
 import emailIcon from '../assets/images/email.png';
 import smileIcon from '../assets/images/smile-64.png';
 import avatarPortrait from '../assets/images/jean-portrait.jpg';
+import { useLocale } from '../lib/i18n.js';
+
+const { en, t } = useLocale(Astro.url);
 
 const apiUrl = import.meta.env.PROD
   ? '/api/contact'
   : 'http://localhost:3001/api/contact';
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+
+// La valeur envoyée reste en français : c’est celle que l’API accepte
+// (src/lib/contact.js).
+const projectTypes = [
+  {
+    value: 'Développement avec agents IA',
+    en: 'Development with AI agents',
+  },
+  { value: 'Site vitrine', en: 'Company website' },
+  { value: 'E-commerce', en: 'E-commerce' },
+  { value: 'Refonte', en: 'Redesign or refactoring' },
+  { value: 'Application web', en: 'Web application' },
+  { value: 'Autre', en: 'Other' },
+];
 ---
 
 <section id="contact" class="contact-section">
@@ -20,9 +37,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
   <PanelHeading
     index="04"
     label="Contact"
-    description="Décrivez votre objectif en quelques lignes. Je reviens sous 48 heures avec une première lecture claire et actionnable."
+    description={t(
+      'Décrivez votre objectif en quelques lignes. Je reviens sous 48 heures avec une première lecture claire et actionnable.',
+      'Describe your goal in a few lines. I will come back within 48 hours with a clear, actionable first answer.',
+    )}
   >
-    Parlons de votre<br /><span class="accent">prochain projet.</span>
+    {t('Parlons de votre', 'Let’s discuss')}<br /><span class="accent"
+      >{t('prochain projet.', 'your next project.')}</span
+    >
   </PanelHeading>
 
   <div class="contact-grid">
@@ -31,24 +53,42 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         <div class="avatar">
           <Image
             src={avatarPortrait}
-            alt="Portrait de Jean Nguyen"
+            alt={t('Portrait de Jean Nguyen', 'Portrait of Jean Nguyen')}
             width={72}
             height={72}
             class="avatar-img"
           />
         </div>
         <div>
-          <p class="eyebrow">Spécialiste du développement par IA</p>
-          <h3>Discutons logiciel, produit et agents IA</h3>
+          <p class="eyebrow">
+            {
+              t(
+                'Spécialiste du développement par IA',
+                'AI-driven software development specialist',
+              )
+            }
+          </p>
+          <h3>
+            {
+              t(
+                'Discutons logiciel, produit et agents IA',
+                'Let’s talk software, product and AI agents',
+              )
+            }
+          </h3>
           <p>
-            Expliquez-moi votre besoin : je reviens vers vous sous 48 h avec une
-            première réponse concrète.
+            {
+              t(
+                'Expliquez-moi votre besoin : je reviens vers vous sous 48 h avec une première réponse concrète.',
+                'Tell me what you need: I will get back to you within 48 hours with a concrete first answer.',
+              )
+            }
           </p>
         </div>
       </div>
 
       <div class="badges">
-        <span>Agents IA au quotidien</span>
+        <span>{t('Agents IA au quotidien', 'AI agents every day')}</span>
         <span>Remote — Avignon</span>
         <span>FR / EN</span>
       </div>
@@ -80,42 +120,56 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           <div class="icon">
             <Image
               src={phoneIcon}
-              alt="Téléphone"
+              alt={t('Téléphone', 'Phone')}
               width={32}
               height={32}
               densities={[1.5, 2]}
             />
           </div>
           <div>
-            <p>Téléphone / WhatsApp</p>
-            <strong>(+33) 06 11 45 18 56</strong>
+            <p>{t('Téléphone / WhatsApp', 'Phone / WhatsApp')}</p>
+            <strong>{t('(+33) 06 11 45 18 56', '+33 6 11 45 18 56')}</strong>
           </div>
         </a>
         <div class="contact-card">
           <div class="icon">
             <Image
               src={pinIcon}
-              alt="Localisation"
+              alt={t('Localisation', 'Location')}
               width={32}
               height={32}
               densities={[1.5, 2]}
             />
           </div>
           <div>
-            <p>Basé à</p>
+            <p>{t('Basé à', 'Based in')}</p>
             <strong>Avignon, France</strong>
           </div>
         </div>
       </div>
 
       <div class="availability-card">
-        <p>Besoin d’un retour rapide ? Écrivez-moi ou appelez-moi.</p>
+        <p>
+          {
+            t(
+              'Besoin d’un retour rapide ? Écrivez-moi ou appelez-moi.',
+              'Need a quick answer? Write to me or call me.',
+            )
+          }
+        </p>
       </div>
     </div>
 
     <div class="contact-form" data-reveal="right" data-liquid>
-      <h3>Présentez votre projet</h3>
-      <p>2–3 phrases suffisent pour lancer l’échange.</p>
+      <h3>{t('Présentez votre projet', 'Tell me about your project')}</h3>
+      <p>
+        {
+          t(
+            '2–3 phrases suffisent pour lancer l’échange.',
+            'Two or three sentences are enough to get started.',
+          )
+        }
+      </p>
 
       <div
         id="contact-status"
@@ -129,12 +183,12 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       <form id="contact-form" data-api-url={apiUrl}>
         <div class="form-grid">
           <label>
-            Nom complet
+            {t('Nom complet', 'Full name')}
             <input
               class="ui-input"
               type="text"
               name="name"
-              placeholder="Votre nom"
+              placeholder={t('Votre nom', 'Your name')}
               autocomplete="name"
               minlength="2"
               maxlength="100"
@@ -147,22 +201,21 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
               class="ui-input"
               type="email"
               name="email"
-              placeholder="mon-email@domaine.fr"
+              placeholder={t('mon-email@domaine.fr', 'you@company.com')}
               autocomplete="email"
               maxlength="254"
               required
             />
           </label>
           <label>
-            Type de projet
+            {t('Type de projet', 'Project type')}
             <select class="ui-input" name="project-type" required>
-              <option value="">Sélectionnez</option>
-              <option>Développement avec agents IA</option>
-              <option>Site vitrine</option>
-              <option>E-commerce</option>
-              <option>Refonte</option>
-              <option>Application web</option>
-              <option>Autre</option>
+              <option value="">{t('Sélectionnez', 'Select')}</option>
+              {
+                projectTypes.map((type) => (
+                  <option value={type.value}>{t(type.value, type.en)}</option>
+                ))
+              }
             </select>
           </label>
           <label class="full-width">
@@ -173,11 +226,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
               rows="4"
               minlength="10"
               maxlength="5000"
-              placeholder="Décrivez brièvement votre projet"
+              placeholder={t(
+                'Décrivez brièvement votre projet',
+                'Briefly describe your project',
+              )}
               required></textarea>
           </label>
           <label class="hp-field" aria-hidden="true">
-            Site web
+            {t('Site web', 'Website')}
             <input
               class="ui-input"
               type="text"
@@ -205,24 +261,30 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         <Button type="submit" size="lg">
           <Image
             src={smileIcon}
-            alt="emoji sourire"
+            alt={t('emoji sourire', 'smiling emoji')}
             width={32}
             height={32}
             class="submit-icon"
             densities={[1.5, 2]}
           />
-          Envoyer le message
+          {t('Envoyer le message', 'Send the message')}
         </Button>
 
         <p class="disclaimer">
-          En cliquant sur envoyer, vous acceptez que vos informations soient
-          utilisées uniquement pour vous répondre.
+          {
+            t(
+              'En cliquant sur envoyer, vous acceptez que vos informations soient utilisées uniquement pour vous répondre.',
+              'By clicking send, you agree that your details are used only to reply to you.',
+            )
+          }
         </p>
       </form>
     </div>
   </div>
   <div class="legal-link">
-    <a href="/mentions-legales">Mentions légales</a>
+    <a href="/mentions-legales" hreflang={en ? 'fr' : undefined}
+      >{t('Mentions légales', 'Legal notice (in French)')}</a
+    >
   </div>
 </section>
 
@@ -249,6 +311,29 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
     const API_URL = form ? form.getAttribute('data-api-url') : '';
 
+    const english = document.documentElement.lang === 'en';
+    const labels = english
+      ? {
+          sending: 'Sending...',
+          sent: 'Message sent, thank you!',
+          failed: 'The message could not be sent. Please try again later.',
+        }
+      : {
+          sending: 'Envoi en cours...',
+          sent: 'Message envoyé, merci !',
+          failed: 'Impossible d’envoyer le message. Réessaie plus tard.',
+        };
+    // L’API répond en français : la page anglaise traduit d’après le statut.
+    const englishErrors = {
+      400: 'Some of the details are invalid.',
+      403: 'The anti-spam check failed. Please try again.',
+      429: 'Too many messages sent. Please try again in a minute.',
+    };
+    const errorFor = (response, result) =>
+      english
+        ? englishErrors[response.status] || labels.failed
+        : result.error || 'Erreur serveur';
+
     const setStatus = (message, type = 'info') => {
       if (!statusEl) return;
       statusEl.hidden = false;
@@ -271,7 +356,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       };
 
       try {
-        setStatus('Envoi en cours...', 'info');
+        setStatus(labels.sending, 'info');
         if (submitButton) submitButton.disabled = true;
         const response = await fetch(API_URL, {
           method: 'POST',
@@ -282,16 +367,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         });
 
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || 'Erreur serveur');
+        if (!response.ok) throw new Error(errorFor(response, result));
 
-        setStatus('Message envoyé, merci !', 'success');
+        setStatus(labels.sent, 'success');
         form.reset();
         window.turnstile?.reset();
       } catch (error) {
         setStatus(
-          error instanceof Error
-            ? error.message
-            : 'Impossible d’envoyer le message. Réessaie plus tard.',
+          error instanceof Error ? error.message : labels.failed,
           'error',
         );
       } finally {

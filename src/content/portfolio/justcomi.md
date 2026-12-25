@@ -6,4 +6,7 @@ creation: 'Réalisation à 100%'
 date: '2022-07-01'
 logos: ['wordpress']
 href: 'https://justcomi.com'
+en:
+  alt: 'Wide avenue in a modern city'
+  creation: 'Complete build'
 ---

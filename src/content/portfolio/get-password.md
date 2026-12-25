@@ -8,4 +8,7 @@ href: 'https://get-password.com/'
 logos: ['astro']
 featured: true
 github: 'https://github.com/jibenight/Get-password'
+en:
+  alt: 'Home page of the get-password website'
+  creation: 'Complete build'
 ---

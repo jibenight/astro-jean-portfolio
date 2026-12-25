@@ -5,6 +5,9 @@ import Button from './ui/Button.astro';
 import PanelHeading from './ui/PanelHeading.astro';
 import heroVideo from '../assets/video/code.mp4';
 import heroImage from '../assets/images/console-video.png';
+import { useLocale } from '../lib/i18n.js';
+
+const { t } = useLocale(Astro.url);
 
 const heroPoster = await getImage({
   src: heroImage,
@@ -15,23 +18,23 @@ const iconBasePath = '/icons-dev/';
 const yearsExperience = Math.max(0, new Date().getFullYear() - 2017);
 
 const softSkills = [
-  'Cadrage du besoin',
-  'Esprit critique',
-  'Relecture exigeante',
-  'Communication claire',
-  'Pédagogie',
-  'Sens du produit',
-  'Autonomie',
+  t('Cadrage du besoin', 'Scoping'),
+  t('Esprit critique', 'Critical thinking'),
+  t('Relecture exigeante', 'Demanding review'),
+  t('Communication claire', 'Clear communication'),
+  t('Pédagogie', 'Teaching'),
+  t('Sens du produit', 'Product sense'),
+  t('Autonomie', 'Autonomy'),
   'Collaboration',
 ];
 
 const hardHighlights = [
-  'Pilotage d’agents IA',
-  'Architecture logicielle',
-  'Refonte de code existant',
-  'Audit qualité',
-  'Automatisation CI/CD',
-  'Performance et accessibilité',
+  t('Pilotage d’agents IA', 'Directing AI agents'),
+  t('Architecture logicielle', 'Software architecture'),
+  t('Refonte de code existant', 'Refactoring of existing code'),
+  t('Audit qualité', 'Quality audits'),
+  t('Automatisation CI/CD', 'CI/CD automation'),
+  t('Performance et accessibilité', 'Performance and accessibility'),
 ];
 
 const techSkills = [
@@ -48,36 +51,51 @@ const techSkills = [
 const aiTools = [
   {
     name: 'Claude Code & Codex',
-    tag: 'Agents de code',
-    desc: 'plan, développement, tests et audit',
+    tag: t('Agents de code', 'Coding agents'),
+    desc: t(
+      'plan, développement, tests et audit',
+      'planning, development, tests and audits',
+    ),
   },
   {
     name: 'AGENTS.md',
-    tag: 'Règles de projet',
-    desc: 'le cadre écrit que les agents suivent',
+    tag: t('Règles de projet', 'Project rules'),
+    desc: t(
+      'le cadre écrit que les agents suivent',
+      'the written frame the agents follow',
+    ),
   },
   {
     name: 'MCP',
-    tag: 'Outils connectés',
-    desc: 'documentation, navigateur et services reliés aux agents',
+    tag: t('Outils connectés', 'Connected tools'),
+    desc: t(
+      'documentation, navigateur et services reliés aux agents',
+      'documentation, browser and services linked to the agents',
+    ),
   },
   {
     name: 'Tests & CI',
-    tag: 'Garde-fous',
-    desc: 'des contrôles qui bloquent une mise en ligne',
+    tag: t('Garde-fous', 'Safeguards'),
+    desc: t(
+      'des contrôles qui bloquent une mise en ligne',
+      'checks that block a release',
+    ),
   },
   {
     name: 'Claude, Gemini, ChatGPT',
-    tag: 'Modèles',
-    desc: 'idéation & revue de specs',
+    tag: t('Modèles', 'Models'),
+    desc: t('idéation & revue de specs', 'ideation & spec review'),
   },
 ];
 
 const metrics = [
-  { value: `${yearsExperience}+`, label: "années d'expérience" },
-  { value: '60+', label: 'projets livrés' },
-  { value: 'Agents IA', label: 'au quotidien' },
-  { value: '4.6 / 5', label: 'satisfaction clients' },
+  {
+    value: `${yearsExperience}+`,
+    label: t("années d'expérience", 'years of experience'),
+  },
+  { value: '60+', label: t('projets livrés', 'projects delivered') },
+  { value: t('Agents IA', 'AI agents'), label: t('au quotidien', 'every day') },
+  { value: '4.6 / 5', label: t('satisfaction clients', 'client satisfaction') },
 ];
 ---
 
@@ -85,20 +103,37 @@ const metrics = [
   <Close onClick="closeSection('skills')" />
   <PanelHeading
     index="03"
-    label="Compétences"
-    description="Savoir coder, cadrer un agent et contrôler ce qu’il produit : trois compétences pour un logiciel fiable."
+    label={t('Compétences', 'Skills')}
+    description={t(
+      'Savoir coder, cadrer un agent et contrôler ce qu’il produit : trois compétences pour un logiciel fiable.',
+      'Knowing how to code, how to scope an agent’s work and how to check what it produces: three skills for reliable software.',
+    )}
   >
-    Faire travailler l’IA,<br /><span class="accent">c’est un métier.</span>
+    {t('Faire travailler l’IA,', 'Directing AI')}<br /><span class="accent"
+      >{t('c’est un métier.', 'is a craft.')}</span
+    >
   </PanelHeading>
 
   <div class="skills-hero" data-reveal>
     <div>
-      <p class="eyebrow">Logiciel + agents IA + qualité</p>
-      <h3>Savoir coder, pour savoir quoi confier à un agent.</h3>
+      <p class="eyebrow">
+        {t('Logiciel + agents IA + qualité', 'Software + AI agents + quality')}
+      </p>
+      <h3>
+        {
+          t(
+            'Savoir coder, pour savoir quoi confier à un agent.',
+            'Knowing how to code, to know what to hand to an agent.',
+          )
+        }
+      </h3>
       <p>
-        Je confie aux agents l’analyse, une grande part du code, les tests et la
-        documentation. Je garde le cadrage, la relecture et la décision de mise
-        en ligne.
+        {
+          t(
+            'Je confie aux agents l’analyse, une grande part du code, les tests et la documentation. Je garde le cadrage, la relecture et la décision de mise en ligne.',
+            'I hand the agents the analysis, much of the code, the tests and the documentation. I keep the scoping, the review and the decision to release.',
+          )
+        }
       </p>
     </div>
     <div class="hero-icon" aria-hidden="true">
@@ -116,11 +151,11 @@ const metrics = [
   <div class="skills-grid">
     <article class="card soft-card" data-reveal data-liquid>
       <div class="card-header">
-        <h3>Dimension humaine</h3>
+        <h3>{t('Dimension humaine', 'Human side')}</h3>
         <div
           class="skill-toggle"
           role="group"
-          aria-label="Filtrer les aptitudes"
+          aria-label={t('Filtrer les aptitudes', 'Filter the skills')}
         >
           <button
             class="toggle-btn active"
@@ -142,7 +177,7 @@ const metrics = [
     </article>
 
     <article class="card kpi-card" data-reveal>
-      <h3>Impact en chiffres</h3>
+      <h3>{t('Impact en chiffres', 'Impact in numbers')}</h3>
       <div class="metrics">
         {
           metrics.map((item) => (
@@ -156,7 +191,7 @@ const metrics = [
     </article>
 
     <article class="card tech-card" data-reveal data-liquid>
-      <h3>Stack technique</h3>
+      <h3>{t('Stack technique', 'Tech stack')}</h3>
       <div class="skill-pills">
         {
           techSkills.map((skill) => (
@@ -164,7 +199,7 @@ const metrics = [
               <div class="pill-info">
                 <img
                   src={`${iconBasePath}${skill.icon}`}
-                  alt={`Icône ${skill.label}`}
+                  alt={t(`Icône ${skill.label}`, `${skill.label} icon`)}
                   width="40"
                   height="40"
                   loading="lazy"
@@ -174,7 +209,7 @@ const metrics = [
               <div
                 class="progress"
                 role="progressbar"
-                aria-label={`Niveau ${skill.label}`}
+                aria-label={t(`Niveau ${skill.label}`, `${skill.label} level`)}
                 aria-valuemin="0"
                 aria-valuemax="100"
                 aria-valuenow={skill.level}
@@ -188,10 +223,14 @@ const metrics = [
     </article>
 
     <article class="card ai-card" data-reveal data-liquid>
-      <h3>Agents IA & outillage</h3>
+      <h3>{t('Agents IA & outillage', 'AI agents & tools')}</h3>
       <p>
-        Les agents interviennent à chaque étape : plan, développement, tests et
-        audit. Ils élargissent ce que je peux faire, sans décider à ma place.
+        {
+          t(
+            'Les agents interviennent à chaque étape : plan, développement, tests et audit. Ils élargissent ce que je peux faire, sans décider à ma place.',
+            'Agents take part in every step: planning, development, tests and audits. They extend what I can do, without deciding for me.',
+          )
+        }
       </p>
       <ul class="ai-tools">
         {
@@ -211,11 +250,22 @@ const metrics = [
 
   <div class="cta-wrap" data-reveal>
     <div class="cta-text">
-      <p class="eyebrow">Prendre contact</p>
-      <h3>Un projet, ou une question sur les agents IA ?</h3>
+      <p class="eyebrow">{t('Prendre contact', 'Get in touch')}</p>
+      <h3>
+        {
+          t(
+            'Un projet, ou une question sur les agents IA ?',
+            'A project, or a question about AI agents?',
+          )
+        }
+      </h3>
       <p>
-        Expliquez-moi votre objectif en quelques lignes, je vous réponds sous 48
-        heures.
+        {
+          t(
+            'Expliquez-moi votre objectif en quelques lignes, je vous réponds sous 48 heures.',
+            'Tell me your goal in a few lines and I will reply within 48 hours.',
+          )
+        }
       </p>
     </div>
     <Button
@@ -225,7 +275,7 @@ const metrics = [
       data-open-popup="call-popup"
       aria-haspopup="dialog"
     >
-      Prendre contact
+      {t('Prendre contact', 'Get in touch')}
     </Button>
   </div>
 </section>
