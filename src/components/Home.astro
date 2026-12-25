@@ -76,6 +76,15 @@ const heroPoster = await getImage({
         Version immersive
         <span class="hero-immersive-tag">3D</span>
       </Button>
+      <a
+        class="hero-cv-en"
+        href="/CV-Jean-Nguyen-EN.pdf"
+        lang="en"
+        hreflang="en"
+        download
+      >
+        CV in English
+      </a>
       <div class="kpis">
         <span><strong>Produit</strong> SaaS de gestion</span>
         <span><strong>Agents IA</strong> Claude Code & Codex</span>
@@ -205,6 +214,22 @@ const heroPoster = await getImage({
     text-shadow: none;
   }
 
+  /* CV anglais : un simple lien, plus discret que les boutons. */
+  .hero-cv-en {
+    padding-block: var(--space-1);
+    color: var(--color-neutral-0);
+    font-size: 0.9rem;
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-300);
+    text-underline-offset: 0.3em;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .hero-cv-en:hover {
+    color: var(--color-brand-300);
+  }
+
   .kpis {
     display: flex;
     flex-basis: 100%;
@@ -302,6 +327,13 @@ const heroPoster = await getImage({
     .hero-cta > :global(.hero-immersive svg),
     .hero-immersive-tag {
       display: none;
+    }
+
+    .hero-cv-en {
+      grid-column: 1 / -1;
+      justify-self: center;
+      margin-block: calc(-1 * var(--space-2));
+      font-size: 0.85rem;
     }
 
     /* Les trois repères deviennent une seule carte en verre. */

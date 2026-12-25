@@ -127,6 +127,9 @@ test('garde tout l’accueil accessible sur un téléphone', async ({ page }) =>
   await page.goto('/');
   await expect(cvLink).toBeInViewport({ ratio: 1 });
   await expect(immersiveLink).toBeInViewport({ ratio: 1 });
+  await expect(
+    home.getByRole('link', { name: 'CV in English' }),
+  ).toBeInViewport({ ratio: 1 });
   await expect(lastMarker).toBeInViewport({ ratio: 1 });
 
   // Avec une police plus large que celle d’un iPhone (Android, Linux), le
@@ -367,6 +370,13 @@ test('propose le CV en téléchargement', async ({ page, request }) => {
       .getByRole('link', { name: 'Télécharger mon CV' });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', '/CV-Jean-Nguyen.pdf');
+
+    const english = page
+      .locator(section)
+      .getByRole('link', { name: 'CV in English' });
+    await expect(english).toBeVisible();
+    await expect(english).toHaveAttribute('href', '/CV-Jean-Nguyen-EN.pdf');
+    await expect(english).toHaveAttribute('lang', 'en');
   }
 
   for (const file of ['/CV-Jean-Nguyen.pdf', '/CV-Jean-Nguyen-EN.pdf']) {
