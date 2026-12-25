@@ -33,26 +33,37 @@ const keyFacts = () => [
   `**Intitulés proches** : développeur logiciel assisté par IA, développeur IA-native (AI-native developer), AI-assisted software developer, développement par agents (agentic coding)`,
 ];
 
-const strengths = [
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+
+/** Les étapes du workflow SenSaaS, reprises de la fiche du portfolio. */
+const teamWorkflow = (projects) => {
+  const steps =
+    projects.find((project) => project.id === 'sensaas')?.workflow ?? [];
+  return steps.length > 0
+    ? ` Avec l’équipe, il y a mis en place un workflow en ${steps.length} étapes : ${steps.map((step) => lowerFirst(step.title)).join(', ')}.`
+    : '';
+};
+
+const strengths = (projects) => [
   {
-    title: 'Une méthode, pas seulement des outils',
+    title: 'Une méthode écrite, contrôlée à chaque étape',
     text: 'Il écrit le besoin, le plan et les critères de réussite avant le code, fait produire les agents dans ce cadre, puis contrôle le résultat par des tests et une vérification à l’écran. Rien ne part en ligne sans validation humaine.',
   },
   {
-    title: 'Une pratique quotidienne, en production',
-    text: 'Il travaille avec des agents IA sur SenSaaS, un logiciel de gestion où une erreur peut toucher une facture ou une écriture comptable. La fiabilité passe avant la vitesse.',
+    title: 'Une pratique quotidienne, en équipe et en production',
+    text: `Il travaille avec des agents IA sur SenSaaS, un logiciel de gestion où une erreur peut toucher une facture ou une écriture comptable.${teamWorkflow(projects)}`,
   },
   {
     title: 'Des preuves publiques',
-    text: 'Son portfolio est développé avec des agents IA. Le code, l’historique et les contrôles automatiques sont publics sur GitHub, avec des résultats mesurés.',
+    text: `Son portfolio est développé avec des agents IA. Le code, l’historique et les contrôles automatiques sont publics (${GITHUB}/astro-jean-portfolio). Résultats mesurés : accueil mobile allégé de 1 665 Ko à 66 Ko, et une mise en ligne bloquée dès qu’un contrôle échoue.`,
   },
   {
     title: 'Un développeur qui sait juger le code',
-    text: 'Il a créé pendant des années des sites et des back-offices en JavaScript, Astro, React, WordPress ou PHP. Cette pratique lui permet d’évaluer ce qu’un agent propose, et de le refuser quand il le faut.',
+    text: `Avant de travailler avec des agents, il a livré pendant des années des sites et des outils sur mesure : back-office PHP/MySQL avec réservation en ligne, interfaces reliées à un back-office Django, tags publicitaires en JavaScript, thème Ghost, générateur de mots de passe open source en Astro, chatbot multi-modèles en React. Cette pratique lui permet d’évaluer ce qu’un agent propose, et de le refuser quand il le faut.`,
   },
   {
     title: 'Une capacité à transmettre',
-    text: 'Formateur depuis 2019, référencé dans le cadre QUALIOPI, il forme au développement web, à WordPress et à l’usage de l’IA, du BTS au Bachelor et auprès de demandeurs d’emploi.',
+    text: 'Formateur depuis 2019, référencé dans le cadre QUALIOPI, il forme au développement web, à WordPress et à l’usage de l’IA, du BTS au Bachelor et auprès de demandeurs d’emploi. Il a été formateur principal du parcours « Créateur et gestionnaire de site web » chez M2i Formation (Avignon, 2025) et membre de jurys de soutenance à l’EPSI / WIS. En mission, il a aussi accompagné un développeur junior.',
   },
 ];
 
@@ -88,7 +99,7 @@ const experience = [
   {
     date: 'Depuis 2019',
     title: 'Formateur — Web, WordPress et usage de l’IA',
-    text: 'Référencé dans le cadre QUALIOPI. Cours, supports et évaluations, du BTS au Bachelor et pour des demandeurs d’emploi : Sup’ de Com, M2i Formation, EPSI / WIS, GRETA, Euridis, Groupe Alternance.',
+    text: 'Référencé dans le cadre QUALIOPI. Cours, supports et évaluations, du BTS au Bachelor et pour des demandeurs d’emploi : Sup’ de Com, M2i Formation, EPSI / WIS, GRETA, Euridis, Groupe Alternance. Formateur principal du parcours « Créateur et gestionnaire de site web » chez M2i Formation (Avignon, 2025). Membre de jurys de soutenance à l’EPSI / WIS.',
   },
   {
     date: 'Depuis 2017',
@@ -214,6 +225,10 @@ const caseStudy = (project, site) => {
 export function buildLlmsIndex(projects, site = SITE) {
   const studies = projects.filter(hasCaseStudy);
   const others = projects.filter((project) => !hasCaseStudy(project));
+  const wordpress = others.filter(
+    (project) => project.category === 'WordPress',
+  );
+  const years = wordpress.map((project) => year(project.date)).sort();
 
   return [
     '# Jean Nguyen — Spécialiste du développement par IA',
@@ -224,7 +239,7 @@ export function buildLlmsIndex(projects, site = SITE) {
     '',
     'Ce qui le distingue :',
     '',
-    ...strengths.map((item) => `- **${item.title}.** ${item.text}`),
+    ...strengths(projects).map((item) => `- **${item.title}.** ${item.text}`),
     '',
     `In English: ${englishSummary()}`,
     '',
@@ -245,7 +260,10 @@ export function buildLlmsIndex(projects, site = SITE) {
     '',
     '## Optional',
     '',
-    ...others.map((project) => projectLine(project, site)),
+    ...others
+      .filter((project) => project.category !== 'WordPress')
+      .map((project) => projectLine(project, site)),
+    `- [Sites WordPress sur mesure](${url('/llms-full.txt', site)}) : ${wordpress.length} réalisations, de ${years[0]} à ${years.at(-1)}, listées dans le profil complet`,
     '',
   ].join('\n');
 }
@@ -272,7 +290,7 @@ export function buildLlmsFull(projects, site = SITE) {
     '',
     '## Ce qui le distingue',
     '',
-    ...strengths.flatMap((item, index) => [
+    ...strengths(projects).flatMap((item, index) => [
       `${index + 1}. **${item.title}.** ${item.text}`,
     ]),
     '',
