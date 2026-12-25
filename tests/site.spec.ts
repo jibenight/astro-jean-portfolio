@@ -119,13 +119,23 @@ test('affiche le menu hamburger sur mobile', async ({ page }) => {
 test('garde tout l’accueil accessible sur un téléphone', async ({ page }) => {
   const home = page.locator('#home');
   const cvLink = home.getByRole('link', { name: 'Télécharger mon CV' });
+  const immersiveLink = home.getByRole('link', { name: 'Version immersive' });
   const lastMarker = home.locator('.kpis span').last();
 
   // Hauteur réellement visible sur un iPhone, barres du navigateur comprises.
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
   await expect(cvLink).toBeInViewport({ ratio: 1 });
+  await expect(immersiveLink).toBeInViewport({ ratio: 1 });
   await expect(lastMarker).toBeInViewport({ ratio: 1 });
+
+  // Avec une police plus large que celle d’un iPhone (Android, Linux), le
+  // texte prend plus de lignes : l’accueil doit encore tenir sans défiler.
+  await page.addStyleTag({
+    content: '#home * { font-family: Verdana, sans-serif !important; }',
+  });
+  await expect(lastMarker).toBeInViewport({ ratio: 1 });
+  await page.reload();
 
   // Sur un écran plus petit, l’accueil défile au lieu de couper son contenu.
   await page.setViewportSize({ width: 320, height: 568 });

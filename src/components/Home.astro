@@ -283,7 +283,8 @@ const heroPoster = await getImage({
       font-size: var(--font-size-md);
     }
 
-    /* Bouton principal sur toute la largeur, les deux autres côte à côte. */
+    /* Quatre boutons, deux par ligne : une ligne de moins qu’avec le bouton
+       principal sur toute la largeur, pour que l’accueil tienne à l’écran. */
     .hero-cta {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -297,13 +298,10 @@ const heroPoster = await getImage({
       white-space: nowrap;
     }
 
-    .hero-cta > :global(.ui-button:first-child) {
-      grid-column: 1 / -1;
-      font-size: var(--font-size-md);
-    }
-
-    .hero-cta > :global(.hero-immersive) {
-      grid-column: 1 / -1;
+    /* Faute de place, le bouton vers la 3D garde son seul libellé. */
+    .hero-cta > :global(.hero-immersive svg),
+    .hero-immersive-tag {
+      display: none;
     }
 
     /* Les trois repères deviennent une seule carte en verre. */
@@ -347,6 +345,12 @@ const heroPoster = await getImage({
   @media (max-width: 379px) {
     .hero-cta {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Sur une colonne, le bouton vers la 3D retrouve son icône et sa pastille. */
+    .hero-cta > :global(.hero-immersive svg),
+    .hero-immersive-tag {
+      display: inline;
     }
   }
 
