@@ -67,6 +67,14 @@ collections:
         name: solution
         widget: text
         required: false
+      - label: Workflow (étapes)
+        name: workflow
+        widget: list
+        required: false
+        default: []
+        fields:
+          - { label: Titre, name: title, widget: string }
+          - { label: Texte, name: text, widget: text }
       - label: Résultats
         name: results
         widget: list

@@ -175,6 +175,25 @@ test('ne déborde pas sur un petit téléphone', async ({ page }) => {
   );
 });
 
+test('présente le workflow sur l’étude de cas SenSaaS', async ({ page }) => {
+  await page.goto('/projets/sensaas/');
+  const workflow = page.locator('.workflow');
+  await expect(
+    workflow.getByRole('heading', {
+      level: 2,
+      name: 'Le workflow mis en place',
+    }),
+  ).toBeVisible();
+  await expect(workflow.getByRole('listitem')).toHaveCount(6);
+  await expect(
+    workflow.getByRole('heading', { name: 'Un plan validé avant le code' }),
+  ).toBeVisible();
+
+  // Une étude de cas sans workflow n’affiche pas la section.
+  await page.goto('/projets/get-password/');
+  await expect(page.locator('.workflow')).toHaveCount(0);
+});
+
 test('rend une étude de cas et le sitemap', async ({ page, request }) => {
   await page.goto('/projets/get-password/');
   await expect(

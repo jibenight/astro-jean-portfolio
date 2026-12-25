@@ -130,6 +130,23 @@ const description =
       }
     </div>
 
+    {
+      project.workflow.length > 0 && (
+        <section class="workflow" data-reveal>
+          <p class="eyebrow">Méthode</p>
+          <h2>Le workflow mis en place</h2>
+          <ol>
+            {project.workflow.map((step) => (
+              <li>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
     <section class="contact-cta" data-reveal>
       <div>
         <p class="eyebrow">Votre projet</p>
@@ -188,7 +205,8 @@ const description =
   }
 
   /* Sur les cartes claires, le bleu pâle n’est pas assez lisible. */
-  .details .eyebrow {
+  .details .eyebrow,
+  .workflow .eyebrow {
     color: var(--color-brand-700);
   }
 
@@ -254,6 +272,7 @@ const description =
 
   .facts div,
   .details section,
+  .workflow,
   blockquote {
     padding: 1.5rem;
     border: 1px solid var(--color-border-subtle);
@@ -280,14 +299,16 @@ const description =
     gap: 1.25rem;
   }
 
-  .details h2 {
+  .details h2,
+  .workflow h2 {
     margin: 0.4rem 0 0.8rem;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
 
   .details section > p:last-child,
-  .details li {
+  .details li,
+  .workflow li p {
     color: var(--color-text-muted);
     line-height: var(--line-height-body);
   }
@@ -295,6 +316,49 @@ const description =
   .tech-list {
     list-style: none;
     padding: 0;
+  }
+
+  /* Le workflow a sa propre carte, sous la grille : ses étapes se lisent
+     dans l’ordre, sur toute la largeur. */
+  .workflow {
+    margin-top: 1.25rem;
+  }
+
+  .workflow ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: etape;
+  }
+
+  .workflow li {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-neutral-0);
+    counter-increment: etape;
+  }
+
+  .workflow li::before {
+    content: counter(etape, decimal-leading-zero);
+    color: var(--color-brand-700);
+    font-size: var(--font-size-xs);
+    font-weight: 800;
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .workflow h3 {
+    margin: var(--space-2) 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .workflow li p {
+    margin: 0;
   }
 
   .tech-list li {

@@ -16,6 +16,9 @@ const portfolio = defineCollection({
     role: z.string().optional(),
     challenge: z.string().optional(),
     solution: z.string().optional(),
+    workflow: z
+      .array(z.object({ title: z.string(), text: z.string() }))
+      .default([]),
     results: z.array(z.string()).default([]),
     testimonial: z.string().optional(),
     date: z.string(),
