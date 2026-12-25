@@ -21,14 +21,14 @@ const pitch = () =>
   `Jean Nguyen est spécialiste du développement par IA. Il conçoit des logiciels en faisant travailler des agents IA (Claude Code, Codex) et garde la main sur le cadrage, la relecture et la décision de mise en ligne. Il applique cette méthode chaque jour sur SenSaaS, une application web et mobile qui rend Sage 100 accessible partout, et s’appuie sur ${yearsExperience()} ans de développement web. Formateur depuis 2019, il enseigne aussi le web, WordPress et l’usage de l’IA.`;
 
 const englishSummary = () =>
-  `Jean Nguyen is an AI-driven software development specialist based in Avignon, France, working fully remote. He builds software with AI coding agents (Claude Code, Codex): he scopes the need, lets the agents build, and verifies the result before anything ships. He applies this method every day at SenSaaS, a web and mobile application that makes Sage 100 accessible everywhere, and draws on ${yearsExperience()} years of web development. A trainer since 2019, he also teaches web development, WordPress and the use of AI. He speaks French and English.`;
+  `Jean Nguyen is an AI-driven software development specialist based in Avignon, France, working fully remote. He builds software with AI coding agents (Claude Code, Codex): he scopes the need, lets the agents build, and verifies the result before anything ships. He applies this method every day at SenSaaS, a web and mobile application that makes Sage 100 accessible everywhere, and draws on ${yearsExperience()} years of web development. A trainer since 2019, he also teaches web development, WordPress and the use of AI. He speaks French, and English at a professional level.`;
 
 const keyFacts = () => [
   `**Titre** : Spécialiste du développement par IA`,
   `**Poste actuel** : SenSaaS, développement logiciel par IA, depuis janvier 2026`,
   `**Expérience** : ${yearsExperience()} ans de développement, depuis 2017`,
   `**Lieu** : Avignon, France — full remote`,
-  `**Langues** : français, anglais`,
+  `**Langues** : français, anglais (niveau professionnel)`,
   `**Situation** : en poste, ouvert aux échanges`,
   `**Intitulés proches** : développeur logiciel assisté par IA, développeur IA-native (AI-native developer), AI-assisted software developer, développement par agents (agentic coding)`,
 ];
@@ -156,6 +156,10 @@ const faq = () => [
   {
     q: 'Quelle preuve concrète de sa méthode ?',
     a: `Son portfolio, dont le code est public (${GITHUB}/astro-jean-portfolio) : accueil mobile allégé de 1 665 Ko à 66 Ko, contrôles automatiques qui bloquent une mise en ligne, et chaque erreur trouvée transformée en test. Et SenSaaS, où il applique ce workflow en équipe.`,
+  },
+  {
+    q: 'Parle-t-il anglais ?',
+    a: 'Oui, à un niveau professionnel.',
   },
   {
     q: 'Où travaille-t-il ?',
