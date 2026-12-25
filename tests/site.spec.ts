@@ -218,6 +218,52 @@ test('rend une étude de cas et le sitemap', async ({ page, request }) => {
   await expect(sitemap.text()).resolves.toContain('/projets/get-password/');
 });
 
+test('expose le profil en Markdown pour les agents IA', async ({
+  page,
+  request,
+}) => {
+  const index = await request.get('/llms.txt');
+  expect(index.ok()).toBeTruthy();
+  expect(index.headers()['content-type']).toContain('text/plain');
+  const indexText = await index.text();
+  expect(indexText).toMatch(
+    /^# Jean Nguyen — Spécialiste du développement par IA\n/,
+  );
+  expect(indexText).toContain('https://jean-nguyen.dev/llms-full.txt');
+  expect(indexText).toContain('https://jean-nguyen.dev/projets/sensaas/');
+
+  const full = await request.get('/llms-full.txt');
+  expect(full.ok()).toBeTruthy();
+  const fullText = await full.text();
+  expect(fullText).toContain('## Questions fréquentes d’un recruteur');
+  expect(fullText).toContain('Un plan validé avant le code');
+  expect(fullText).toContain('## English summary');
+
+  for (const text of [indexText, fullText]) {
+    // Le positionnement et la règle de contact valent aussi pour les machines.
+    expect(text).not.toMatch(/développeur web/i);
+    expect(text).not.toMatch(/[\w.-]+@[\w-]+\.[a-z]{2,}/i);
+    expect(text).not.toMatch(/(?:\+33|\b0)\s?[1-9](?:[\s.]?\d{2}){4}/);
+  }
+
+  // Chaque page annonce le profil aux agents, et les données structurées
+  // décrivent la même personne.
+  await page.goto('/');
+  await expect(
+    page.locator('link[rel="alternate"][type="text/markdown"]'),
+  ).toHaveAttribute('href', '/llms-full.txt');
+  const person = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ??
+      '{}',
+  );
+  expect(person.jobTitle).toBe('Spécialiste du développement par IA');
+  expect(person.worksFor.name).toBe('SenSaaS');
+  expect(person.sameAs).toContain('https://www.linkedin.com/in/nguyen-jean/');
+
+  const robots = await request.get('/robots.txt');
+  await expect(robots.text()).resolves.toContain('/llms.txt');
+});
+
 test('présente SenSaaS en tête du portfolio', async ({ page }) => {
   await page.goto('/#portfolio');
 

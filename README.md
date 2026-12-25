@@ -51,6 +51,7 @@ Les cinq règles à connaître avant de toucher au code :
 | Les animations                            | `src/styles/liquid.css`, `Layout.astro`             |
 | Le titre, la description, les données SEO | `src/layouts/Layout.astro`                          |
 | Le CV téléchargeable                      | `scripts/cv/cv.html`, puis `npm run cv`             |
+| Le profil lu par les agents IA            | `src/lib/profil-ia.js`                              |
 | Le formulaire de contact                  | `Contact.astro`, `src/lib/contact.js`               |
 | L’envoi des messages en production        | `worker/index.js`, `wrangler.jsonc`                 |
 | Les règles du projet                      | `AGENTS.md`                                         |
@@ -106,6 +107,7 @@ src/
     projets/[slug].astro   Une page par projet
     design-system.astro    Référence vivante des composants et des animations
     univers.astro          Version immersive en 3D
+    llms.txt.ts, llms-full.txt.ts   Profil en Markdown pour les agents IA
     mentions-legales.astro, 404.astro, sitemap.xml.ts
   components/
     Home, About, Portfolio, Skills, Contact   Un fichier par écran
@@ -170,6 +172,15 @@ référence par `/images/portfolio/<fichier>`.
 `scripts/cv/cv.html` est la source du CV. Après modification, lancer
 `npm run cv` et commiter le PDF régénéré. Le CV tient sur une page A4, n’affiche
 pas d’adresse postale et doit rester cohérent avec l’écran « À propos ».
+
+## Profil pour les agents IA
+
+`/llms.txt` (sommaire) et `/llms-full.txt` (profil complet) présentent le
+profil en Markdown, pour les agents IA et les outils de recherche qu’utilisent
+les recruteurs. Le texte est dans `src/lib/profil-ia.js` ; les études de cas
+viennent des fiches du portfolio. Il ne contient que des faits vérifiables, à
+la troisième personne, sans adresse e-mail ni téléphone, et doit rester
+cohérent avec l’écran « À propos » et le CV.
 
 ## Formulaire de contact
 

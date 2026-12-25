@@ -23,6 +23,20 @@ const structuredData = {
   url: new URL('/', Astro.site || Astro.url.origin).toString(),
   image: socialImageUrl.toString(),
   jobTitle: 'Spécialiste du développement par IA',
+  description:
+    'Spécialiste du développement par IA : il conçoit des logiciels avec des agents IA (Claude Code, Codex) et garde la main sur le cadrage, la relecture et la décision de mise en ligne. Formateur depuis 2019.',
+  worksFor: {
+    '@type': 'Organization',
+    name: 'SenSaaS',
+    url: 'https://www.sensaas.fr/',
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Avignon',
+    addressCountry: 'FR',
+  },
+  knowsLanguage: ['fr', 'en'],
+  alumniOf: { '@type': 'EducationalOrganization', name: 'IFOCOP' },
   knowsAbout: [
     'Développement logiciel',
     'Développement assisté par IA',
@@ -35,7 +49,16 @@ const structuredData = {
     'Accessibilité web',
     'Performance web',
   ],
-  sameAs: ['https://github.com/jibenight'],
+  sameAs: [
+    'https://github.com/jibenight',
+    'https://www.linkedin.com/in/nguyen-jean/',
+  ],
+  subjectOf: {
+    '@type': 'DigitalDocument',
+    name: 'Profil complet en Markdown, pour les agents IA',
+    encodingFormat: 'text/markdown',
+    url: new URL('/llms-full.txt', Astro.site || Astro.url.origin).toString(),
+  },
 };
 ---
 
@@ -53,6 +76,13 @@ const structuredData = {
     />
     <meta name="theme-color" content="#0d8ae8" />
     <link rel="canonical" href={canonicalUrl} />
+    {/* Profil en Markdown pour les agents IA : src/lib/profil-ia.js. */}
+    <link
+      rel="alternate"
+      type="text/markdown"
+      href="/llms-full.txt"
+      title="Profil de Jean Nguyen en Markdown, pour les agents IA"
+    />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:title" content={title} />

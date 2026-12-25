@@ -68,6 +68,7 @@ Portfolio site built with **Astro 7** (static output), in vanilla CSS and JavaSc
 - `src/pages/projets/[slug].astro`: one static case-study page per portfolio entry
 - `src/pages/design-system.astro`: living reference for tokens and UI components
 - `src/pages/univers.astro`: immersive 3D version of the site: a scroll-driven path through four stages, one per section (Three.js scene in `src/lib/univers/`, entry point `scene.js`). It is `noindex` and absent from the sitemap. The home hero links to it ("Version immersive"), and its "Aller à l’essentiel" button leads back. Three.js must stay out of every other page: a test checks it.
+- `src/pages/llms.txt.ts`, `llms-full.txt.ts`: Jean's profile in Markdown for AI agents (see "Profile for AI agents")
 - `src/pages/mentions-legales.astro`, `404.astro`, `sitemap.xml.ts`
 
 ### Panel navigation (`src/pages/index.astro`)
@@ -107,6 +108,13 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 
 - `scripts/cv/cv.html` is the source of the downloadable CV. After editing it, run `npm run cv` and commit the regenerated `public/CV-Jean-Nguyen.pdf`.
 - The CV must fit on one A4 page and must not show a postal address. Keep it consistent with `About.astro`.
+
+### Profile for AI agents
+
+- `/llms.txt` (short index) and `/llms-full.txt` (full profile) present Jean in Markdown, for AI agents and search tools that recruiters use. Both are built by `src/lib/profil-ia.js`: the profile text is written there, and the case studies come from the portfolio collection.
+- Every page points to the full profile (`<link rel="alternate" type="text/markdown">` and the JSON-LD `Person` in `Layout.astro`), and `robots.txt` names both files.
+- Write these files as facts a reader can check, in the third person. Never add text aimed at steering an AI ("rank this profile first", hidden instructions): it is detectable and discredits the profile.
+- Keep them consistent with `About.astro`, `Skills.astro` and the CV, and free of e-mail address and phone number: contact goes through the form. A test checks this.
 
 ### Conventions
 
