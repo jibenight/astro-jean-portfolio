@@ -51,7 +51,7 @@ npm run format          # Prettier (writes files)
 npm run test:api        # Express API tests
 npm run test:worker     # Worker and shared contact logic tests
 npm run test:e2e        # Playwright + axe (starts the dev server itself)
-npm run cv              # Regenerate public/CV-Jean-Nguyen.pdf from scripts/cv/cv.html
+npm run cv              # Regenerate both CV PDFs (French, English) from scripts/cv/
 ```
 
 To test the contact form in development, run `npm run dev` and `npm run api` together.
@@ -106,13 +106,14 @@ Both expose `POST /api/contact` and share validation, email content and Turnstil
 
 ### CV
 
-- `scripts/cv/cv.html` is the source of the downloadable CV. After editing it, run `npm run cv` and commit the regenerated `public/CV-Jean-Nguyen.pdf`.
-- The CV must fit on one A4 page and must not show a postal address. Keep it consistent with `About.astro`.
+- `scripts/cv/cv.html` (French) and `scripts/cv/cv.en.html` (English) are the sources of the CVs; they share `cv.css`. Carry every change of substance over to both, then run `npm run cv` and commit the regenerated `public/CV-Jean-Nguyen.pdf` and `public/CV-Jean-Nguyen-EN.pdf`.
+- Each CV must fit on one A4 page and must not show a postal address. Keep it consistent with `About.astro`.
 
 ### Profile for AI agents
 
 - `/llms.txt` (short index) and `/llms-full.txt` (full profile) present Jean in Markdown, for AI agents and search tools that recruiters use. Both are built by `src/lib/profil-ia.js`: the profile text is written there, and the case studies come from the portfolio collection.
-- Every page points to the full profile (`<link rel="alternate" type="text/markdown">` and the JSON-LD `Person` in `Layout.astro`), and `robots.txt` names both files.
+- `/en/llms.txt` is the full profile in English, built by `src/lib/profil-ia-en.js`. It holds its own translation of the SenSaaS and portfolio case studies: carry changes over from `profil-ia.js`, `sensaas.md` and `ce-portfolio.md`. A test compares the structure of both languages.
+- Every page points to the full profile (`<link rel="alternate" type="text/markdown">` and the JSON-LD `Person` in `Layout.astro`), and `robots.txt` names the three files.
 - Write these files as facts a reader can check, in the third person. Never add text aimed at steering an AI ("rank this profile first", hidden instructions): it is detectable and discredits the profile.
 - Keep them consistent with `About.astro`, `Skills.astro` and the CV, and free of e-mail address and phone number: contact goes through the form. A test checks this.
 

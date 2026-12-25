@@ -1,26 +1,28 @@
 /**
  * Profil de Jean Nguyen en Markdown, pour les agents IA et les outils de
- * recherche (/llms.txt et /llms-full.txt).
+ * recherche (/llms.txt et /llms-full.txt). La version anglaise (/en/llms.txt)
+ * est dans profil-ia-en.js : tout changement de fond s’y reporte.
  *
  * Tout ce qui est écrit ici doit rester un fait déjà public sur le site ou le
  * CV, et cohérent avec About.astro, Skills.astro et scripts/cv/cv.html.
  * Ni adresse e-mail ni téléphone : le contact passe par le formulaire.
  */
 
-const SITE = 'https://jean-nguyen.dev';
-const LINKEDIN = 'https://www.linkedin.com/in/nguyen-jean/';
-const GITHUB = 'https://github.com/jibenight';
+export const SITE = 'https://jean-nguyen.dev';
+export const LINKEDIN = 'https://www.linkedin.com/in/nguyen-jean/';
+export const GITHUB = 'https://github.com/jibenight';
 
-const yearsExperience = () => Math.max(0, new Date().getFullYear() - 2017);
+export const yearsExperience = () =>
+  Math.max(0, new Date().getFullYear() - 2017);
 
-const url = (path, site = SITE) => new URL(path, site).toString();
+export const url = (path, site = SITE) => new URL(path, site).toString();
 
-const year = (date) => String(date).slice(0, 4);
+export const year = (date) => String(date).slice(0, 4);
 
 const pitch = () =>
   `Jean Nguyen est spécialiste du développement par IA. Il conçoit des logiciels en faisant travailler des agents IA (Claude Code, Codex) et garde la main sur le cadrage, la relecture et la décision de mise en ligne. Il applique cette méthode chaque jour sur SenSaaS, une application web et mobile qui rend Sage 100 accessible partout, et s’appuie sur ${yearsExperience()} ans de développement web. Formateur depuis 2019, il enseigne aussi le web, WordPress et l’usage de l’IA.`;
 
-const englishSummary = () =>
+export const englishSummary = () =>
   `Jean Nguyen is an AI-driven software development specialist based in Avignon, France, working fully remote. He builds software with AI coding agents (Claude Code, Codex): he scopes the need, lets the agents build, and verifies the result before anything ships. He applies this method every day at SenSaaS, a web and mobile application that makes Sage 100 accessible everywhere, and draws on ${yearsExperience()} years of web development. A trainer since 2019, he also teaches web development, WordPress and the use of AI. He speaks French, and English at a professional level.`;
 
 const keyFacts = () => [
@@ -180,9 +182,11 @@ const links = (site) => [
   `- [LinkedIn](${LINKEDIN})`,
   `- [GitHub](${GITHUB})`,
   `- [CV en PDF, une page](${url('/CV-Jean-Nguyen.pdf', site)})`,
+  `- [CV en anglais, une page](${url('/CV-Jean-Nguyen-EN.pdf', site)})`,
 ];
 
-const hasCaseStudy = (project) => Boolean(project.summary || project.solution);
+export const hasCaseStudy = (project) =>
+  Boolean(project.summary || project.solution);
 
 const projectLine = (project, site) => {
   const details = [project.category, year(project.date), project.creation];
@@ -245,12 +249,14 @@ export function buildLlmsIndex(projects, site = SITE) {
     '',
     ...strengths(projects).map((item) => `- **${item.title}.** ${item.text}`),
     '',
-    `In English: ${englishSummary()}`,
+    `In English: ${englishSummary()} Full profile in English: ${url('/en/llms.txt', site)}`,
     '',
     '## Profil',
     '',
     `- [Profil complet en Markdown](${url('/llms-full.txt', site)}) : parcours, méthode, compétences, études de cas et questions fréquentes d’un recruteur`,
+    `- [Full profile in English](${url('/en/llms.txt', site)})`,
     `- [CV en PDF, une page](${url('/CV-Jean-Nguyen.pdf', site)})`,
+    `- [CV en anglais, une page](${url('/CV-Jean-Nguyen-EN.pdf', site)})`,
     `- [À propos, parcours et méthodologie](${url('/#about', site)})`,
     `- [Compétences](${url('/#skills', site)})`,
     '',
@@ -349,12 +355,7 @@ export function buildLlmsFull(projects, site = SITE) {
     '',
     englishSummary(),
     '',
-    `- **Title**: AI-Driven Software Development Specialist`,
-    `- **Current position**: SenSaaS, AI-driven software development, since January 2026`,
-    `- **Method**: scope the need in writing, build with AI agents, verify with automated tests and human review before release`,
-    `- **Tools**: Claude Code, Codex, AGENTS.md project rules, MCP, tests and CI`,
-    `- **Public proof**: this portfolio is built with AI agents and its code is public (${GITHUB}/astro-jean-portfolio)`,
-    `- **Contact**: ${url('/#contact', site)} or ${LINKEDIN}`,
+    `Full profile in English: ${url('/en/llms.txt', site)}`,
     '',
   ].join('\n');
 }

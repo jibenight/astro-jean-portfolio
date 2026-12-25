@@ -239,7 +239,30 @@ test('expose le profil en Markdown pour les agents IA', async ({
   expect(fullText).toContain('Un plan validé avant le code');
   expect(fullText).toContain('## English summary');
 
-  for (const text of [indexText, fullText]) {
+  const english = await request.get('/en/llms.txt');
+  expect(english.ok()).toBeTruthy();
+  const englishText = await english.text();
+  expect(englishText).toMatch(
+    /^# Jean Nguyen — AI-Driven Software Development Specialist\n/,
+  );
+  expect(englishText).toContain('A plan approved before the code');
+  expect(indexText).toContain('https://jean-nguyen.dev/en/llms.txt');
+  // Les deux langues décrivent les mêmes projets, étapes et résultats.
+  const structure = (text: string) => ({
+    projets: new Set(text.match(/\/projets\/[\w-]+\//g)).size,
+    etudes: text.match(/^### /gm)?.length,
+    etapes: text.match(/^\d+\. \*\*/gm)?.length,
+    puces: text.match(/^- /gm)?.length,
+    questions: text.match(/^\*\*[^*]+\?\*\*$/gm)?.length,
+  });
+  const frenchStructure = structure(fullText);
+  // La liste de contacts française cite les deux CV, l’anglaise un seul.
+  expect(structure(englishText)).toEqual({
+    ...frenchStructure,
+    puces: (frenchStructure.puces ?? 0) - 1,
+  });
+
+  for (const text of [indexText, fullText, englishText]) {
     // Le positionnement et la règle de contact valent aussi pour les machines.
     expect(text).not.toMatch(/développeur web/i);
     expect(text).not.toMatch(/[\w.-]+@[\w-]+\.[a-z]{2,}/i);
@@ -250,8 +273,11 @@ test('expose le profil en Markdown pour les agents IA', async ({
   // décrivent la même personne.
   await page.goto('/');
   await expect(
-    page.locator('link[rel="alternate"][type="text/markdown"]'),
+    page.locator('link[rel="alternate"][type="text/markdown"]:not([hreflang])'),
   ).toHaveAttribute('href', '/llms-full.txt');
+  await expect(
+    page.locator('link[rel="alternate"][type="text/markdown"][hreflang="en"]'),
+  ).toHaveAttribute('href', '/en/llms.txt');
   const person = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent()) ??
       '{}',
@@ -343,9 +369,11 @@ test('propose le CV en téléchargement', async ({ page, request }) => {
     await expect(link).toHaveAttribute('href', '/CV-Jean-Nguyen.pdf');
   }
 
-  const cv = await request.get('/CV-Jean-Nguyen.pdf');
-  expect(cv.ok()).toBeTruthy();
-  expect(cv.headers()['content-type']).toContain('application/pdf');
+  for (const file of ['/CV-Jean-Nguyen.pdf', '/CV-Jean-Nguyen-EN.pdf']) {
+    const cv = await request.get(file);
+    expect(cv.ok()).toBeTruthy();
+    expect(cv.headers()['content-type']).toContain('application/pdf');
+  }
 });
 
 test('filtre le portfolio et conserve son accessibilité', async ({ page }) => {

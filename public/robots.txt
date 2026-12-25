@@ -5,5 +5,6 @@ Disallow: /admin/
 # Agents IA : le profil de Jean Nguyen en Markdown.
 # Sommaire : https://jean-nguyen.dev/llms.txt
 # Profil complet : https://jean-nguyen.dev/llms-full.txt
+# In English: https://jean-nguyen.dev/en/llms.txt
 
 Sitemap: https://jean-nguyen.dev/sitemap.xml

@@ -50,8 +50,8 @@ Les cinq règles à connaître avant de toucher au code :
 | Les boutons, badges, classes `.ui-*`      | `src/styles/primitives.css`, `src/components/ui/`   |
 | Les animations                            | `src/styles/liquid.css`, `Layout.astro`             |
 | Le titre, la description, les données SEO | `src/layouts/Layout.astro`                          |
-| Le CV téléchargeable                      | `scripts/cv/cv.html`, puis `npm run cv`             |
-| Le profil lu par les agents IA            | `src/lib/profil-ia.js`                              |
+| Le CV (français, anglais)                 | `scripts/cv/`, puis `npm run cv`                    |
+| Le profil lu par les agents IA            | `src/lib/profil-ia.js`, `profil-ia-en.js`           |
 | Le formulaire de contact                  | `Contact.astro`, `src/lib/contact.js`               |
 | L’envoi des messages en production        | `worker/index.js`, `wrangler.jsonc`                 |
 | Les règles du projet                      | `AGENTS.md`                                         |
@@ -92,7 +92,7 @@ un second terminal.
 | `npm run validate`         | Tous les contrôles sauf les tests navigateur                 |
 | `npm run test:e2e`         | Tests navigateur et accessibilité                            |
 | `npm run format`           | Met en forme les fichiers avec Prettier                      |
-| `npm run cv`               | Régénère `public/CV-Jean-Nguyen.pdf`                         |
+| `npm run cv`               | Régénère les deux CV (français et anglais)                   |
 | `npm run check:cloudflare` | Vérifie la configuration du Worker, sans déployer            |
 
 `npm run validate` enchaîne : contrôle Astro et TypeScript, ESLint, Prettier,
@@ -169,18 +169,21 @@ référence par `/images/portfolio/<fichier>`.
 
 ## CV
 
-`scripts/cv/cv.html` est la source du CV. Après modification, lancer
-`npm run cv` et commiter le PDF régénéré. Le CV tient sur une page A4, n’affiche
-pas d’adresse postale et doit rester cohérent avec l’écran « À propos ».
+`scripts/cv/cv.html` (français) et `scripts/cv/cv.en.html` (anglais) sont les
+sources des deux CV ; tout changement de fond se reporte dans les deux. Après
+modification, lancer `npm run cv` et commiter les PDF régénérés. Chaque CV tient
+sur une page A4, n’affiche pas d’adresse postale et doit rester cohérent avec
+l’écran « À propos ».
 
 ## Profil pour les agents IA
 
 `/llms.txt` (sommaire) et `/llms-full.txt` (profil complet) présentent le
 profil en Markdown, pour les agents IA et les outils de recherche qu’utilisent
 les recruteurs. Le texte est dans `src/lib/profil-ia.js` ; les études de cas
-viennent des fiches du portfolio. Il ne contient que des faits vérifiables, à
-la troisième personne, sans adresse e-mail ni téléphone, et doit rester
-cohérent avec l’écran « À propos » et le CV.
+viennent des fiches du portfolio. `/en/llms.txt` est la version anglaise, dans
+`src/lib/profil-ia-en.js`. Le profil ne contient que des faits vérifiables, à la
+troisième personne, sans adresse e-mail ni téléphone, et doit rester cohérent
+avec l’écran « À propos » et le CV.
 
 ## Formulaire de contact
 
