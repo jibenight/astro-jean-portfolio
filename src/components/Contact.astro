@@ -171,15 +171,6 @@ const projectTypes = [
         }
       </p>
 
-      <div
-        id="contact-status"
-        class="status"
-        role="status"
-        aria-live="polite"
-        hidden
-      >
-      </div>
-
       <form id="contact-form" data-api-url={apiUrl}>
         <div class="form-grid">
           <label>
@@ -270,6 +261,8 @@ const projectTypes = [
           {t('Envoyer le message', 'Send the message')}
         </Button>
 
+        <p id="contact-status" class="sending" role="status"></p>
+
         <p class="disclaimer">
           {
             t(
@@ -287,6 +280,31 @@ const projectTypes = [
     >
   </div>
 </section>
+
+{
+  /* Résultat de l’envoi. Affiché par-dessus la page : sur téléphone, le bouton
+     « Envoyer » est loin du haut du formulaire. */
+}
+<dialog
+  id="contact-result"
+  class="result"
+  aria-labelledby="contact-result-title"
+  aria-describedby="contact-result-text"
+>
+  <div class="result-card">
+    <span class="result-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="icon-success"
+        ><path d="M5 12.5 10 17.5 19 7.5"></path></svg
+      >
+      <svg viewBox="0 0 24 24" class="icon-error"
+        ><path d="M12 6v7.5M12 18v.01"></path></svg
+      >
+    </span>
+    <h3 id="contact-result-title"></h3>
+    <p id="contact-result-text"></p>
+    <Button type="button" data-close-result>{t('Fermer', 'Close')}</Button>
+  </div>
+</dialog>
 
 <script is:inline>
   // Turnstile n'est chargé qu'à la première ouverture du panneau.
@@ -307,6 +325,7 @@ const projectTypes = [
     const form = document.getElementById('contact-form');
 
     const statusEl = document.getElementById('contact-status');
+    const dialog = document.getElementById('contact-result');
     const submitButton = form?.querySelector('[type="submit"]');
 
     const API_URL = form ? form.getAttribute('data-api-url') : '';
@@ -316,12 +335,18 @@ const projectTypes = [
       ? {
           sending: 'Sending...',
           sent: 'Message sent, thank you!',
+          reply: 'I will get back to you within 48 hours.',
+          notSent: 'Message not sent',
           failed: 'The message could not be sent. Please try again later.',
+          kept: 'Your text is still in the form.',
         }
       : {
           sending: 'Envoi en cours...',
           sent: 'Message envoyé, merci !',
-          failed: 'Impossible d’envoyer le message. Réessaie plus tard.',
+          reply: 'Je vous réponds sous 48 heures.',
+          notSent: 'Message non envoyé',
+          failed: 'Impossible d’envoyer le message. Réessayez plus tard.',
+          kept: 'Votre texte est toujours dans le formulaire.',
         };
     // L’API répond en français : la page anglaise traduit d’après le statut.
     const englishErrors = {
@@ -332,14 +357,36 @@ const projectTypes = [
     const errorFor = (response, result) =>
       english
         ? englishErrors[response.status] || labels.failed
-        : result.error || 'Erreur serveur';
+        : result.error || labels.failed;
 
-    const setStatus = (message, type = 'info') => {
-      if (!statusEl) return;
-      statusEl.hidden = false;
-      statusEl.textContent = message;
-      statusEl.dataset.type = type;
+    // Hors du panneau : la fenêtre reste visible même si la rubrique a été
+    // fermée pendant l’envoi.
+    if (dialog) document.body.append(dialog);
+
+    const showResult = (type, title, text) => {
+      if (!dialog) return;
+      dialog.dataset.type = type;
+      dialog.querySelector('h3').textContent = title;
+      dialog.querySelector('p').textContent = text;
+      if (!dialog.open) dialog.showModal();
     };
+
+    dialog?.addEventListener('click', (event) => {
+      // Le fond de la fenêtre est le <dialog> lui-même, sans son contenu.
+      if (
+        event.target === dialog ||
+        event.target.closest('[data-close-result]')
+      ) {
+        dialog.close();
+      }
+    });
+    dialog?.addEventListener('keydown', (event) => {
+      // Échap ferme la fenêtre, pas la rubrique (Site.astro).
+      if (event.key === 'Escape') event.stopPropagation();
+    });
+    dialog?.addEventListener('close', () =>
+      submitButton?.focus({ preventScroll: true }),
+    );
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -355,9 +402,11 @@ const projectTypes = [
         turnstileToken: formData.get('cf-turnstile-response') || '',
       };
 
+      if (statusEl) statusEl.textContent = labels.sending;
+      if (submitButton) submitButton.disabled = true;
+
+      let error = '';
       try {
-        setStatus(labels.sending, 'info');
-        if (submitButton) submitButton.disabled = true;
         const response = await fetch(API_URL, {
           method: 'POST',
           headers: {
@@ -365,20 +414,23 @@ const projectTypes = [
           },
           body: JSON.stringify(payload),
         });
-
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(errorFor(response, result));
+        if (!response.ok) error = errorFor(response, result);
+      } catch {
+        // Réseau coupé : le message du navigateur n’aiderait pas le visiteur.
+        error = labels.failed;
+      }
 
-        setStatus(labels.sent, 'success');
+      if (statusEl) statusEl.textContent = '';
+      if (submitButton) submitButton.disabled = false;
+      // Un jeton anti-spam ne sert qu’une fois, même si l’envoi échoue ensuite.
+      window.turnstile?.reset();
+
+      if (error) {
+        showResult('error', labels.notSent, `${error} ${labels.kept}`);
+      } else {
         form.reset();
-        window.turnstile?.reset();
-      } catch (error) {
-        setStatus(
-          error instanceof Error ? error.message : labels.failed,
-          'error',
-        );
-      } finally {
-        if (submitButton) submitButton.disabled = false;
+        showResult('success', labels.sent, labels.reply);
       }
     });
   });
@@ -697,26 +749,99 @@ const projectTypes = [
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
   }
 
-  .status {
-    margin-bottom: 0.75rem;
-    padding: 0.65rem 0.9rem;
-    border-radius: 12px;
+  .sending {
+    margin: 0;
     font-weight: 600;
-    color: #0f172a;
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    text-align: center;
   }
 
-  .status[data-type='success'] {
-    border-color: rgba(22, 163, 74, 0.35);
-    background: rgba(22, 163, 74, 0.08);
-    color: #166534;
+  .sending:empty {
+    display: none;
   }
 
-  .status[data-type='error'] {
-    border-color: rgba(220, 38, 38, 0.35);
-    background: rgba(248, 113, 113, 0.12);
-    color: #991b1b;
+  .result {
+    width: min(88vw, 420px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xl);
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .result::backdrop {
+    background: rgba(7, 17, 31, 0.58);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+  }
+
+  /* La fenêtre gonfle comme une goutte, comme « Contact rapide ». */
+  .result[open] {
+    animation: result-in 0.6s var(--ease-liquid);
+  }
+
+  @keyframes result-in {
+    from {
+      opacity: 0;
+      scale: 0.86;
+      translate: 0 1.5rem;
+    }
+  }
+
+  .result-card {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-6) var(--space-6);
+    text-align: center;
+  }
+
+  .result-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    color: var(--color-success);
+    background: var(--color-success-soft);
+  }
+
+  .result-icon svg {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .result[data-type='error'] .result-icon {
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+  }
+
+  .result[data-type='error'] .icon-success,
+  .result:not([data-type='error']) .icon-error {
+    display: none;
+  }
+
+  .result h3 {
+    margin: 0;
+    font-size: var(--font-size-2xl);
+    line-height: var(--line-height-heading);
+  }
+
+  .result p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+
+  .result :global(.ui-button) {
+    margin-top: var(--space-2);
+    min-width: 10rem;
   }
 
   @media (max-width: 768px) {

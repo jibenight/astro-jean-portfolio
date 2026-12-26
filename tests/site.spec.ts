@@ -853,16 +853,74 @@ test('envoie le formulaire anglais et traduit les erreurs', async ({
   await page.locator('#contact textarea').fill('A short test message.');
   const send = page.getByRole('button', { name: 'Send the message' });
 
+  const result = page.getByRole('dialog');
   await send.click();
-  await expect(page.locator('#contact-status')).toHaveText(
+  await expect(result).toContainText('Message not sent');
+  await expect(result).toContainText(
     'Too many messages sent. Please try again in a minute.',
   );
+  await result.getByRole('button', { name: 'Close' }).click();
   // L’API n’accepte que les types de projet en français.
   expect(sent.projectType).toBe('Application web');
 
   status = 200;
   await send.click();
-  await expect(page.locator('#contact-status')).toHaveText(
-    'Message sent, thank you!',
+  await expect(result).toContainText('Message sent, thank you!');
+});
+
+test('montre le résultat de l’envoi à l’écran, sans remonter la page', async ({
+  page,
+}) => {
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.abort(),
   );
+  // Aucun message ne part : l’API est simulée.
+  let reachable = false;
+  await page.route('**/api/contact', (route) =>
+    reachable
+      ? route.fulfill({
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Headers': '*',
+          },
+          json: { status: 'ok' },
+        })
+      : route.abort(),
+  );
+
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#contact');
+  await page.getByLabel('Nom complet').fill('Test Personne');
+  await page.locator('#contact input[name="email"]').fill('test@example.com');
+  await page.getByLabel('Type de projet').selectOption('Refonte');
+  const message = page.locator('#contact textarea');
+  await message.fill('Un court message de test.');
+  const send = page.getByRole('button', { name: 'Envoyer le message' });
+  const result = page.getByRole('dialog');
+
+  // Échec : la raison est en français et le texte saisi est conservé.
+  await send.click();
+  await expect(result).toBeInViewport({ ratio: 1 });
+  await expect(result).toContainText('Message non envoyé');
+  await expect(result).toContainText('Impossible d’envoyer le message');
+  await page.keyboard.press('Escape');
+  await expect(result).toBeHidden();
+  // Échap ferme la fenêtre, pas la rubrique, et rend la main au bouton.
+  await expect(page.locator('#contact-wrapper')).toHaveClass(/active/);
+  await expect(send).toBeFocused();
+  await expect(message).toHaveValue('Un court message de test.');
+
+  reachable = true;
+  await send.click();
+  await expect(result).toBeInViewport({ ratio: 1 });
+  await expect(result).toContainText('Message envoyé, merci !');
+  const results = await new AxeBuilder({ page })
+    .include('#contact-result')
+    .withTags(['wcag2a', 'wcag2aa'])
+    .analyze();
+  expect(results.violations).toEqual([]);
+  await result.getByRole('button', { name: 'Fermer' }).click();
+  await expect(result).toBeHidden();
+  await expect(message).toHaveValue('');
 });
